@@ -19,9 +19,9 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Field | Current value |
 | --- | --- |
 | Active phase | Phase 1 — Data and EDA |
-| Status | Not started; planning complete |
-| Last completed task | Initial roadmap committed to main |
-| Next task | Verify CEAS_08 dataset source, license and label semantics |
+| Status | In progress; initial local dataset inspection complete |
+| Last completed task | User reported loading CEAS_08 and inspecting shape, schema, missingness, types and label counts |
+| Next task | Check exact/body/subject-body duplicates, inspect urls distribution, analyze text lengths and verify label semantics |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | None confirmed |
@@ -43,7 +43,7 @@ Do not start model training until data provenance, labels and leakage-aware spli
 | Milestone | Status | Evidence |
 | --- | --- | --- |
 | Repository and planning | Done | roadmap.md; initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a |
-| Phase 1: Data and EDA | Not started | — |
+| Phase 1: Data and EDA | In progress | User-reported notebook output; see dataset inspection below |
 | Phase 2: Fast baseline | Not started | — |
 | Phase 3: Transformer | Not started | — |
 | Phase 4: Confidence cascade | Not started | — |
@@ -55,11 +55,15 @@ Do not start model training until data provenance, labels and leakage-aware spli
 
 | Dataset | Role | Status | Record/version/license | Rows / labels / checksum | Local path |
 | --- | --- | --- | --- | --- | --- |
-| CEAS_08.csv | Proposed first dataset | Candidate; not downloaded or verified | Pending | Pending | Pending |
+| CEAS_08.csv | Initial EDA | Loaded locally per user output | Exact record/version/license pending verification | 39,154 rows; labels 1: 21,842, 0: 17,312; checksum pending | Exact path not independently verified |
 | Enron.csv | Possible robustness data | Candidate only | Pending | Pending | Pending |
 | Nazario.csv | Possible phishing data | Candidate only | Pending | Pending | Pending |
 
-**Datasets confirmed used:** none. When data is used, record exact source URL/DOI, version, license, raw and cleaned counts, class mapping, exclusions, checksum, preprocessing, split manifest and seed. Keep raw data out of Git unless explicitly permitted.
+**Datasets used for initial EDA (user-reported):** CEAS_08.csv. No training yet. When data is used, record exact source URL/DOI, version, license, raw and cleaned counts, class mapping, exclusions, checksum, preprocessing, split manifest and seed. Keep raw data out of Git unless explicitly permitted.
+
+### Initial dataset inspection (2026-12-05)
+
+User-reported local notebook output: shape (39154, 7); columns sender, receiver, date, subject, body, label, urls. Missing receiver: 462; subject: 28; all other columns: 0. Label and urls are int64; remaining columns are object. Label 1: 21,842 (55.78%); label 0: 17,312 (44.22%). Label semantics and urls definition remain unverified. Initial plan: subject and body as text features; exclude sender/receiver from baseline, retain date for leakage analysis. Do not delete duplicates before inspecting groups and conflicting labels. Next run duplicate counts (all columns, body, subject/body), urls value counts and grouped summary, text length summaries and class count plot. No preprocessing or model training confirmed.
 
 ### Implementation and artifact inventory
 
@@ -67,7 +71,7 @@ Do not start model training until data provenance, labels and leakage-aware spli
 | --- | --- | --- |
 | roadmap.md | Created and maintained | Initial commit recorded above |
 | data/README.md | Planned | Not verified present |
-| notebooks/01_eda.ipynb | Planned | Not verified present |
+| notebooks/01_eda.ipynb | Initial local inspection reported | User supplied outputs; notebook file/commit not independently verified |
 | Training scripts, models, splits, reports and demo | Planned | No implementation confirmed |
 
 Update with actual file paths, purpose, commands to reproduce, artifact locations, test status and commit/PR references. The proposed repository structure below is not evidence of implementation.
@@ -93,7 +97,8 @@ No experiments have been run or verified yet. For every run record: run ID/date,
 | Date | Completed / changed | Evidence | Remaining / next |
 | --- | --- | --- | --- |
 | 2026-12-05 | Created project roadmap | Initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a | Verify CEAS_08 and start EDA |
-| 2026-12-05 | Added persistent handoff, trackers and update protocol | This roadmap revision | Phase 1 remains next; no implementation or data usage confirmed |
+| 2026-12-05 | Added persistent handoff, trackers and update protocol | Prior roadmap revision | Phase 1 next |
+| 2026-12-05 | Initial CEAS_08 inspection completed locally | User-reported shape, schema, missingness and label counts | Duplicate analysis, urls semantics, text lengths, provenance and label verification |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
