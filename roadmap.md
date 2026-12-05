@@ -1,5 +1,104 @@
 # Adaptive Phishing Detection — Project Roadmap
 
+## 0. Live project state — read this first
+
+This file is the persistent project handoff and source of truth for the plan. Keep it updated as work progresses, so a new ChatGPT conversation can resume without relying on chat history.
+
+### Instructions for ChatGPT / future contributors
+
+1. At the beginning of each session, fetch the latest roadmap.md from the repository's default branch and inspect relevant actual files, commits and experiment artifacts. Do not assume the roadmap is up to date if repository evidence disagrees.
+2. Read the current state, next action, dataset registry, decisions and relevant phase checklist before proposing work.
+3. Continue the next unfinished task unless the user requests a different task. Teach the concepts and explain implementation choices; this is a learning-first ML project. Do not implement the entire project at once.
+4. Before modifying files, check existing contents and preserve unrelated work. Keep the agreed architecture and stack unless the user approves a material change. Frontend/backend are optional.
+5. At the end of each work session, update this file on the same working branch as the work (or the default branch for documentation-only sessions, when authorized). Update the current state, checklist, data registry, implementation inventory, experiments, blockers and next action as applicable. Append a dated session log entry. If work is local or unmerged, label it accordingly; do not claim it is on main.
+6. Mark tasks complete only when evidence exists. Distinguish implemented, tested, trained, evaluated and merged. Never invent dataset counts, metrics, tests or results. Record failures and negative results too.
+7. If GitHub access is unavailable, ask for the latest roadmap or relevant files and provide a handoff update the user can save. Do not pretend to have read or updated the repository.
+
+### Current checkpoint (2026-12-05)
+
+| Field | Current value |
+| --- | --- |
+| Active phase | Phase 1 — Data and EDA |
+| Status | Not started; planning complete |
+| Last completed task | Initial roadmap committed to main |
+| Next task | Verify CEAS_08 dataset source, license and label semantics |
+| Next deliverable | data/README.md and initial EDA notebook |
+| Implementation progress | 0 of 7 implementation phases confirmed complete |
+| Training / experiments | None confirmed |
+| Blockers | Exact dataset record, license and labels not verified; compute environment not selected |
+
+### Next session: concrete steps
+
+- [ ] Find the authoritative Zenodo dataset record and record its DOI, version, direct download URL and license.
+- [ ] Confirm CEAS_08 columns and what each label actually represents.
+- [ ] Choose a local Python environment or Colab with the user; document setup.
+- [ ] Download the dataset, calculate checksum, record local path and inspect a small sample safely.
+- [ ] Create data/README.md and notebooks/01_eda.ipynb; inspect missing values, class distribution, duplicates and lengths.
+- [ ] Update this checkpoint and Phase 1 checklist with verified findings and the next unfinished action.
+
+Do not start model training until data provenance, labels and leakage-aware split design are understood.
+
+### Milestone tracker
+
+| Milestone | Status | Evidence |
+| --- | --- | --- |
+| Repository and planning | Done | roadmap.md; initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a |
+| Phase 1: Data and EDA | Not started | — |
+| Phase 2: Fast baseline | Not started | — |
+| Phase 3: Transformer | Not started | — |
+| Phase 4: Confidence cascade | Not started | — |
+| Phase 5: Learned selector | Not started | — |
+| Phase 6: Final experiments | Not started | — |
+| Phase 7: Documentation/demo | Not started | — |
+
+### Dataset registry — actual usage, not just candidates
+
+| Dataset | Role | Status | Record/version/license | Rows / labels / checksum | Local path |
+| --- | --- | --- | --- | --- | --- |
+| CEAS_08.csv | Proposed first dataset | Candidate; not downloaded or verified | Pending | Pending | Pending |
+| Enron.csv | Possible robustness data | Candidate only | Pending | Pending | Pending |
+| Nazario.csv | Possible phishing data | Candidate only | Pending | Pending | Pending |
+
+**Datasets confirmed used:** none. When data is used, record exact source URL/DOI, version, license, raw and cleaned counts, class mapping, exclusions, checksum, preprocessing, split manifest and seed. Keep raw data out of Git unless explicitly permitted.
+
+### Implementation and artifact inventory
+
+| Path or artifact | Status | Verification |
+| --- | --- | --- |
+| roadmap.md | Created and maintained | Initial commit recorded above |
+| data/README.md | Planned | Not verified present |
+| notebooks/01_eda.ipynb | Planned | Not verified present |
+| Training scripts, models, splits, reports and demo | Planned | No implementation confirmed |
+
+Update with actual file paths, purpose, commands to reproduce, artifact locations, test status and commit/PR references. The proposed repository structure below is not evidence of implementation.
+
+### Experiment register
+
+No experiments have been run or verified yet. For every run record: run ID/date, commit, dataset version and split IDs, model/configuration, seed, hardware, training command, metrics, latency, escalation budget, artifact path and interpretation. Keep validation and locked test results separate.
+
+### Decision log
+
+| Decision | Status / rationale |
+| --- | --- |
+| ML-first internship project | Agreed; prioritize learning and evaluation over UI |
+| TF-IDF + Logistic Regression and DistilBERT | Planned baseline pair |
+| Learned selector vs confidence routing | Core research question; no assumed winner |
+| 20% escalation budget | Initial proposed comparison point; also sweep budgets |
+| Group-aware data splits | Planned to prevent duplicate/template leakage |
+| Frontend/backend | Optional after ML experiments |
+| Dataset selection and label mapping | Pending verification |
+
+### Session history (append, do not overwrite)
+
+| Date | Completed / changed | Evidence | Remaining / next |
+| --- | --- | --- | --- |
+| 2026-12-05 | Created project roadmap | Initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a | Verify CEAS_08 and start EDA |
+| 2026-12-05 | Added persistent handoff, trackers and update protocol | This roadmap revision | Phase 1 remains next; no implementation or data usage confirmed |
+
+For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
+
+---
+
 ## 1. Goal and scope
 
 Build an email classifier that dynamically decides whether a cheap machine learning model is sufficient or a more expensive transformer should provide a second opinion. This is an ML internship portfolio project, not a production email gateway. Prioritize learning, reproducibility and evidence over UI development.
@@ -182,6 +281,6 @@ For an ML internship, notebooks, reproducible training code and a clear experime
 
 Potential resume bullet (fill in measured results only after completion): Built and evaluated an adaptive phishing email classification cascade using TF-IDF, logistic regression and DistilBERT; compared learned and confidence-based routing under matched inference budgets.
 
-## 10. Start here
+## 10. Initial starting point (historical; use live checkpoint above for current work)
 
 Complete Phase 1 before implementing the transformer or selector. The first concrete task is to verify and download the CEAS_08 dataset, inspect its label definitions and build the EDA notebook. Learn each phase rather than copying a finished implementation.
