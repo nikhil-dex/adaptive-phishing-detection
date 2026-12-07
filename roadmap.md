@@ -21,7 +21,7 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Active phase | Phase 1 — Data and EDA |
 | Status | In progress; initial local dataset inspection complete |
 | Last completed task | User reported loading CEAS_08 and inspecting shape, schema, missingness, types and label counts |
-| Next task | Exclude placeholders/missing text in a separate working copy; recompute duplicates and label conflicts; investigate 17M-character record and CSV parsing; verify Kaggle provenance/license/labels |
+| Next task | Quantify duplicate excess rows and inspect repeated examples; investigate 17M-character record and CSV parsing; verify Kaggle provenance/license/labels |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | None confirmed |
@@ -108,11 +108,11 @@ This dataset is still only a **candidate**. Provenance, license, original label-
 
 ### Second candidate EDA follow-up — duplicate-group and long-record inspection (user-reported; 2026-12-08)
 
-The user confirmed: 533 literal `empty` strings (not empty strings), 16 NaN values, and 0 actual empty strings. The 533 placeholder rows split into 335 Phishing Email and 198 Safe Email. The uploaded `file1.md.zip` contains an Email Text value-count listing and independently shows `empty` count 533; other repeated content examples also occur (e.g. some text values repeated 9, 8, 7 times), so duplicates beyond placeholders remain. The one conflicting duplicate-text group previously detected is explained by the literal `empty` placeholder. Remove the 533 `empty` placeholders and 16 NaN-text rows from the *cleaned modelling view*, but preserve the raw CSV and log exclusions. This leaves 18,101 content-bearing rows before handling remaining duplicates. Do not assume remaining repeated texts all share labels; recompute conflicts after excluding placeholders.
+The user confirmed: 533 literal `empty` strings (not empty strings), 16 NaN values, and 0 actual empty strings. The 533 placeholder rows split into 335 Phishing Email and 198 Safe Email. The user created `df_clean` by excluding these 533 literal `empty` rows and 16 NaN-text rows, preserving raw `df`; user-reported cleaned shape is (18,101, 12), where 12 columns include derived EDA features. After filtering, there are 474 exact duplicate-text groups and 0 groups with conflicting labels. The 474 is a count of repeated-text groups, not the number of duplicate rows; duplicate excess-row count is still unknown. Because all repeated texts share one label within each group, this is not a label-conflict issue. Keep groups together in train/validation/test splits to prevent leakage; decide later whether to deduplicate within training to avoid overweighting repeated messages. Preserve raw dataset and record cleaning transformations.
 
 Top five long-record previews reported: largest is Safe Email, 17,036,692 chars, begins with `0,"Subject: great part-time or summer job ...`; other examples include safe weblog/newsletter text (194,978 chars), a Phishing Email with MIME headers and GB2312 encoded content (129,635 chars), safe Enron/news digest text (120,761 chars), and safe Yahoo Groups newsletter text (107,989 chars). The largest record's CSV-like prefix and extraordinary size strongly suggest a malformed/concatenated record or parsing artifact, but verify before excluding. Other long examples are historical email threads/newsletters and may be legitimate long messages.
 
-Next checks: (1) filter `Email Text` whose stripped, casefolded value equals `empty` and drop missing text into a separate cleaned view; (2) recompute exact duplicate counts and conflicting-label groups on remaining content; (3) inspect original CSV row/quoting for the 17M record if possible; (4) count records above length thresholds and inspect representative samples; (5) retain raw data and log all exclusions. Do not deduplicate or remove outliers until these checks are complete.
+Next checks: (1) count duplicate excess rows and inspect representative repeated-text groups; (2) group identical email texts together when splitting; (3) inspect original CSV row/quoting for the 17M record if possible; (4) count records above length thresholds and inspect representative samples; (5) retain raw data and log all exclusions. Do not deduplicate or remove outliers until these checks are complete.
 
 ### Experiment register
 
