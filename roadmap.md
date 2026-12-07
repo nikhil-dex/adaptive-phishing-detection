@@ -19,29 +19,30 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Field | Current value |
 | --- | --- |
 | Active phase | Phase 1 — Data and EDA |
-| Status | In progress; initial local dataset inspection complete |
-| Last completed task | User reported loading CEAS_08 and inspecting shape, schema, missingness, types and label counts |
-| Next task | Quantify duplicate excess rows and inspect repeated examples; investigate 17M-character record and CSV parsing; verify Kaggle provenance/license/labels |
+| Status | In progress; practical primary dataset selected and EDA mostly complete |
+| Last completed task | User selected the Kaggle `Phishing_Email.csv` dataset as the practical primary dataset and completed core EDA |
+| Next task | Quantify duplicate excess rows; decide a documented treatment for the malformed/extreme record; finalize a reproducible cleaned dataset and begin the TF-IDF + Logistic Regression baseline |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | None confirmed |
-| Blockers | CEAS_08 label definitions and whether they support a phishing-vs-legitimate target need careful source-level validation; compute environment not selected |
+| Blockers | Kaggle dataset provenance/license and label quality are not fully independently verified; one extreme record needs a practical documented treatment; compute environment not selected |
 
 ### Next session: concrete steps
 
 - [x] Find the authoritative Zenodo dataset record and record its DOI, version and license; record file checksum.
-- [ ] Verify the exact CEAS_08 label mapping and annotation rules from the original paper/source documentation before treating labels as phishing vs legitimate. The class counts matching a paper's reported counts is useful evidence, but is not by itself proof of label semantics. Keep the raw labels unchanged while investigating.
-- [ ] Verify the `urls` column definition from authoritative documentation before using it as a model feature.
+- [ ] Record Kaggle dataset source, version, license and label description in `data/README.md`; treat labels as supplied by the dataset author and state this limitation in the project README.
+- [x] Complete initial EDA of the selected Kaggle candidate; preserve the original text and use URL patterns only as exploratory features for now.
 - [x] Confirm observed CEAS_08 columns; label semantics still need authoritative confirmation.
 - [ ] Choose a local Python environment or Colab with the user; document setup.
 - [ ] Record local file path and calculate checksum; user has loaded the CSV locally, but exact path/checksum not supplied.
 - [x] Capture full body/subject length summaries.
 - [x] Run label-by-URL crosstab and inspect safe, redacted examples from each label.
-- [ ] Inspect extreme body-length records and near-duplicate/template leakage.
-- [ ] Create/commit data/README.md and notebooks/01_eda.ipynb; verify label and URL semantics.
+- [ ] Count duplicate excess rows; deduplicate exact repeated email text before splitting for this portfolio experiment, preserving the raw dataset and documenting the operation.
+- [ ] Inspect and document treatment of the single 17M-character malformed/extreme record; do not let it distort tokenization.
+- [ ] Finish `notebooks/02_phishing_dataset_eda.ipynb` and `data/README.md` for the selected dataset; record cleaning counts and limitations.
 - [ ] Update this checkpoint and Phase 1 checklist with verified findings and the next unfinished action.
 
-Do not start model training until data provenance, labels and leakage-aware split design are understood.
+After the remaining basic cleaning decisions, proceed to the baseline. Keep the test set held out and avoid duplicate-text leakage. This is a practical resume project: document known limitations instead of spending excessive time trying to create a perfect research corpus.
 
 ### Milestone tracker
 
@@ -60,11 +61,12 @@ Do not start model training until data provenance, labels and leakage-aware spli
 
 | Dataset | Role | Status | Record/version/license | Rows / labels / checksum | Local path |
 | --- | --- | --- | --- | --- | --- |
-| CEAS_08.csv | Initial EDA | Loaded locally per user output | Zenodo record 8339691, v1 (2023-09-13), CC BY 4.0; MD5 published: 1f0d59191eec892a709995d48cd8decb | 39,154 rows; labels 1: 21,842, 0: 17,312; user has not supplied local checksum | Exact path not independently verified |
+| Kaggle `Phishing_Email.csv` | **Primary practical dataset** | Selected by user; EDA in progress | Kaggle dataset `subhajournal/phishingemails`; license/version still to be recorded from dataset page | 18,650 raw rows; 18,101 after removing 533 literal `empty` and 16 missing-text rows; 7,328 phishing / 11,322 safe before exclusions | User local path not recorded |
+| CEAS_08.csv | Earlier exploratory candidate / backup | EDA performed; not selected as primary | Zenodo record 8339691, v1 (2023-09-13), CC BY 4.0; MD5 published: 1f0d59191eec892a709995d48cd8decb | 39,154 rows; labels 1: 21,842, 0: 17,312; user has not supplied local checksum | Exact path not independently verified |
 | Enron.csv | Possible robustness data | Candidate only | Pending | Pending | Pending |
 | Nazario.csv | Possible phishing data | Candidate only | Pending | Pending | Pending |
 
-**Datasets used for initial EDA (user-reported):** CEAS_08.csv. No training yet. When data is used, record exact source URL/DOI, version, license, raw and cleaned counts, class mapping, exclusions, checksum, preprocessing, split manifest and seed. Keep raw data out of Git unless explicitly permitted.
+**Datasets explored (user-reported):** CEAS_08.csv and Kaggle `Phishing_Email.csv`. **Selected primary dataset:** Kaggle `Phishing_Email.csv` for a practical resume project. CEAS_08 is retained as an alternative/reference only. No model training yet. When data is used, record exact source URL/DOI, version, license, raw and cleaned counts, class mapping, exclusions, checksum, preprocessing, split manifest and seed. Keep raw data out of Git unless explicitly permitted.
 
 ### Initial dataset inspection (user-reported; updated 2026-12-07)
 
@@ -102,7 +104,7 @@ User-reported length stats: phishing email text count 7,312, mean 1,613.92 chars
 
 URL regex findings (heuristic, not exhaustive): URL-present proportion phishing 11.16%, safe 29.70%; average regex URL count phishing 0.2893, safe 1.0148. Pattern prevalence by class: HTTP phishing 10.78%, safe 27.50%; HTTPS phishing 2.12%, safe 5.31%; WWW phishing 6.21%, safe 19.13%; IP-based URL phishing 1.36%, safe 0.03%. Pattern counts can overlap. The regex does not prove a URL is clickable or malicious and may miss bare/obfuscated/HTML-encoded forms. Unexpectedly higher ordinary URL prevalence in safe emails is plausible for newsletters and mailing lists; IP URL prevalence is higher in phishing, but absolute prevalence is low. No causal or standalone predictive claim.
 
-This dataset is still only a **candidate**. Provenance, license, original label-generation process, source composition, duplicates/conflict handling and whether positive labels mean phishing specifically rather than broader spam/scam remain unverified. Keep CEAS_08 as a comparison candidate. Do not alter the project's strict phishing-vs-legitimate objective or original model-selection architecture. Do not change raw labels or choose a final dataset until evidence review is complete.
+**Decision:** The user selected this Kaggle dataset as the primary dataset for the practical resume project. Its Kaggle provenance/license and precise label-generation details still need to be recorded where readily available; accept the supplied two labels for the project and disclose limitations. Do not delay implementation for exhaustive dataset research. Keep CEAS_08 as a backup/reference and do not combine datasets at this stage.
 
 
 
@@ -118,9 +120,9 @@ Next checks: (1) count duplicate excess rows and inspect representative repeated
 
 No experiments have been run or verified yet. For every run record: run ID/date, commit, dataset version and split IDs, model/configuration, seed, hardware, training command, metrics, latency, escalation budget, artifact path and interpretation. Keep validation and locked test results separate.
 
-### Project target and label policy (original project scope)
+### Project target and dataset decision (user decision, 2026-12-08)
 
-The user's chosen objective is **binary phishing-vs-legitimate email detection**. Keep this as the project's goal. Do not silently change the project into generic spam detection, newsletter filtering, or important-vs-unimportant email classification. CEAS_08 is the first candidate dataset, but its numeric label mapping and annotation policy must be verified before training. Preserve the original source labels in a raw column; do not manually relabel newsletters or advertisements based on personal preference. If the dataset's labels do not cleanly represent phishing vs legitimate, report the limitation and discuss a defensible alternative dataset or a separately documented, human-reviewed subset with explicit criteria. The research architecture remains TF-IDF + Logistic Regression, DistilBERT, confidence routing and a learned selector.
+The objective remains **binary phishing-vs-legitimate email detection**. For this normal resume project, the user prefers a practical dataset that works over an exhaustive search for a theoretically perfect corpus. **Use Kaggle `subhajournal/phishingemails` (`Phishing_Email.csv`) as the primary dataset**, with its supplied `Phishing Email` and `Safe Email` categories. Map `Phishing Email` to 1 and `Safe Email` to 0 in our own documented preprocessing, without silently changing source labels. Clearly state that labels are accepted as provided and that some borderline spam/promotional examples may exist; do not claim independently verified ground truth. Keep CEAS_08 as an explored backup/reference, not the primary dataset. Do not build a custom Nazario+Enron corpus at this stage. Preserve raw files, document exclusions, deduplicate exact repeated text before splitting (or use grouped splits), and keep a held-out test set. The original architecture remains TF-IDF + Logistic Regression, DistilBERT, confidence routing and a learned selector. Avoid unnecessary perfectionism, but keep the workflow reproducible and honest.
 
 ### Decision log
 
@@ -132,7 +134,7 @@ The user's chosen objective is **binary phishing-vs-legitimate email detection**
 | 20% escalation budget | Initial proposed comparison point; also sweep budgets |
 | Group-aware data splits | Planned to prevent duplicate/template leakage |
 | Frontend/backend | Optional after ML experiments |
-| Dataset selection and label mapping | Pending verification against the original source annotation rules |
+| Dataset selection | Kaggle `Phishing_Email.csv` selected as primary for practical resume project; limitations documented |
 
 ### Session history (append, do not overwrite)
 
@@ -334,3 +336,8 @@ Potential resume bullet (fill in measured results only after completion): Built 
 ## 10. Initial starting point (historical; use live checkpoint above for current work)
 
 Complete Phase 1 before implementing the transformer or selector. The first concrete task is to verify and download the CEAS_08 dataset, inspect its label definitions and build the EDA notebook. Learn each phase rather than copying a finished implementation.
+
+
+### Practical project scope note (2026-12-08)
+
+The user explicitly chose a pragmatic resume-project approach: use available data and tools that work; do not over-engineer dataset curation or pursue strict research-grade perfection. This does not mean hiding limitations or fabricating quality claims. Prefer a simple reproducible pipeline, transparent cleaning decisions, fair train/test separation and clear metric reporting. Do not change the project's objective or model-selection architecture.
