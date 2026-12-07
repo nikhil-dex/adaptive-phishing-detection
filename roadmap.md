@@ -30,12 +30,12 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 ### Next session: concrete steps
 
 - [x] Find the authoritative Zenodo dataset record and record its DOI, version and license; record file checksum.
-- [ ] Verify label meaning and `urls` definition from an authoritative dataset/codebook source.
+- [ ] Verify label meaning and `urls` definition from an authoritative dataset/codebook source; investigate possible noisy/mixed positive labels.
 - [x] Confirm observed CEAS_08 columns; label semantics still need authoritative confirmation.
 - [ ] Choose a local Python environment or Colab with the user; document setup.
 - [ ] Record local file path and calculate checksum; user has loaded the CSV locally, but exact path/checksum not supplied.
 - [x] Capture full body/subject length summaries.
-- [ ] Run label-by-URL crosstab and inspect safe, redacted examples from each label.
+- [x] Run label-by-URL crosstab and inspect safe, redacted examples from each label.
 - [ ] Inspect extreme body-length records and near-duplicate/template leakage.
 - [ ] Create/commit data/README.md and notebooks/01_eda.ipynb; verify label and URL semantics.
 - [ ] Update this checkpoint and Phase 1 checklist with verified findings and the next unfinished action.
@@ -84,8 +84,10 @@ Update with actual file paths, purpose, commands to reproduce, artifact location
 
 - Exact duplicate full rows: 0; duplicate body: 0; duplicate subject+body: 0.
 - Missing subject values: filled with empty strings in the user's working DataFrame (28 records originally).
-- `urls`: 1 = 26,232; 0 = 12,922. Mean by label: label 0 = 0.655210; label 1 = 0.681668. Treat as a binary indicator provisionally; authoritative definition pending.
+- `urls`: 1 = 26,232; 0 = 12,922. Mean by label: label 0 = 0.655210; label 1 = 0.681668. User-reported row-normalized crosstab: label 0 no URL 34.48%, URL 65.52%; label 1 no URL 31.83%, URL 68.17%. Difference in URL prevalence is only 2.65 percentage points. Treat as a binary indicator provisionally; authoritative definition pending.
 - Body/subject length columns created locally. Label 0: body mean 2542.19, median 1252, Q1 709, Q3 2468, max 143996; subject mean 48.08, median 45, Q1 33, Q3 61, max 268. Label 1: body mean 801.38, median 278, Q1 160.25, Q3 566, max 10782; subject mean 31.61, median 27, Q1 20, Q3 40, max 285. Label 0 messages are markedly longer in this dataset. Label meanings are still unverified, so no semantic interpretation should be attached to this difference.
+
+- User inspected three examples per class. Label 0 examples included SquirrelMail/Python/Perl mailing-list messages; label 1 examples included commercial promotions and a CNN Daily Top 10 newsletter. This raises a possible noisy-label / spam-versus-phishing distinction; examples alone do not establish label semantics. Do not relabel based on intuition; verify source annotations and document any label-quality audit.
 
 ### Experiment register
 
@@ -111,6 +113,7 @@ No experiments have been run or verified yet. For every run record: run ID/date,
 | 2026-12-05 | Added persistent handoff, trackers and update protocol | Prior roadmap revision | Phase 1 next |
 | 2026-12-05 | Initial CEAS_08 inspection completed locally | User-reported shape, schema, missingness and label counts | Duplicate analysis, urls semantics, text lengths, provenance and label verification |
 | 2026-12-07 | Duplicate and URL EDA; filled missing subjects; created length features; captured complete length summaries | User-reported notebook outputs | Verify label and URL semantics; inspect extreme lengths and near-duplicates/templates |
+| 2026-12-07 | URL-by-label crosstab and six example emails reviewed | User-reported outputs; URL prevalence 65.52% vs 68.17%; sample content categories recorded | Investigate label quality and source definitions; inspect extreme-length records and templates |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
