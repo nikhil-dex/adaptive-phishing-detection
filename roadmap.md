@@ -29,11 +29,12 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 
 ### Next session: concrete steps
 
-- [ ] Find the authoritative Zenodo dataset record and record its DOI, version, direct download URL and license.
-- [ ] Confirm CEAS_08 columns and what each label actually represents.
+- [x] Find the authoritative Zenodo dataset record and record its DOI, version and license; record file checksum.
+- [ ] Verify label meaning and `urls` definition from an authoritative dataset/codebook source.
+- [x] Confirm observed CEAS_08 columns; label semantics still need authoritative confirmation.
 - [ ] Choose a local Python environment or Colab with the user; document setup.
-- [ ] Download the dataset, calculate checksum, record local path and inspect a small sample safely.
-- [ ] Create data/README.md and notebooks/01_eda.ipynb; inspect missing values, class distribution, duplicates and lengths.
+- [ ] Record local file path and calculate checksum; user has loaded the CSV locally, but exact path/checksum not supplied.
+- [ ] Create/commit data/README.md and notebooks/01_eda.ipynb; inspect near-duplicates/templates, URL semantics and complete text-length summaries.
 - [ ] Update this checkpoint and Phase 1 checklist with verified findings and the next unfinished action.
 
 Do not start model training until data provenance, labels and leakage-aware split design are understood.
@@ -55,15 +56,15 @@ Do not start model training until data provenance, labels and leakage-aware spli
 
 | Dataset | Role | Status | Record/version/license | Rows / labels / checksum | Local path |
 | --- | --- | --- | --- | --- | --- |
-| CEAS_08.csv | Initial EDA | Loaded locally per user output | Exact record/version/license pending verification | 39,154 rows; labels 1: 21,842, 0: 17,312; checksum pending | Exact path not independently verified |
+| CEAS_08.csv | Initial EDA | Loaded locally per user output | Zenodo record 8339691, v1 (2023-09-13), CC BY 4.0; MD5 published: 1f0d59191eec892a709995d48cd8decb | 39,154 rows; labels 1: 21,842, 0: 17,312; user has not supplied local checksum | Exact path not independently verified |
 | Enron.csv | Possible robustness data | Candidate only | Pending | Pending | Pending |
 | Nazario.csv | Possible phishing data | Candidate only | Pending | Pending | Pending |
 
 **Datasets used for initial EDA (user-reported):** CEAS_08.csv. No training yet. When data is used, record exact source URL/DOI, version, license, raw and cleaned counts, class mapping, exclusions, checksum, preprocessing, split manifest and seed. Keep raw data out of Git unless explicitly permitted.
 
-### Initial dataset inspection (2026-12-05)
+### Initial dataset inspection (user-reported; updated 2026-12-07)
 
-User-reported local notebook output: shape (39154, 7); columns sender, receiver, date, subject, body, label, urls. Missing receiver: 462; subject: 28; all other columns: 0. Label and urls are int64; remaining columns are object. Label 1: 21,842 (55.78%); label 0: 17,312 (44.22%). Label semantics and urls definition remain unverified. Initial plan: subject and body as text features; exclude sender/receiver from baseline, retain date for leakage analysis. Do not delete duplicates before inspecting groups and conflicting labels. Next run duplicate counts (all columns, body, subject/body), urls value counts and grouped summary, text length summaries and class count plot. No preprocessing or model training confirmed.
+User-reported local notebook output: shape (39154, 7); columns sender, receiver, date, subject, body, label, urls. Missing receiver: 462; subject: 28; all other columns: 0. Label and urls are int64; remaining columns are object. Label 1: 21,842 (55.78%); label 0: 17,312 (44.22%). Label semantics and urls definition remain unverified. Initial plan: subject and body as text features; exclude sender/receiver from baseline, retain date for leakage analysis. Do not delete duplicates before inspecting groups and conflicting labels. Next run duplicate counts (all columns, body, subject/body), urls value counts and grouped summary, text length summaries and class count plot. User additionally filled 28 missing subject values with empty strings in the local DataFrame (whether this is saved in a notebook/file is not independently verified). Exact duplicate counts reported: full rows 0, body 0, subject+body 0. `urls` values: 1 = 26,232; 0 = 12,922. By label, mean `urls`: label 0 = 0.655210; label 1 = 0.681668. This suggests a binary flag and only a small difference in URL prevalence; verify its definition in source metadata before using it. User created `body_length` and `subject_length`, but the grouped describe output was truncated in the chat, so length comparison is pending. No duplicate removal or model training confirmed.
 
 ### Implementation and artifact inventory
 
@@ -75,6 +76,13 @@ User-reported local notebook output: shape (39154, 7); columns sender, receiver,
 | Training scripts, models, splits, reports and demo | Planned | No implementation confirmed |
 
 Update with actual file paths, purpose, commands to reproduce, artifact locations, test status and commit/PR references. The proposed repository structure below is not evidence of implementation.
+
+### EDA follow-up results (user-reported)
+
+- Exact duplicate full rows: 0; duplicate body: 0; duplicate subject+body: 0.
+- Missing subject values: filled with empty strings in the user's working DataFrame (28 records originally).
+- `urls`: 1 = 26,232; 0 = 12,922. Mean by label: label 0 = 0.655210; label 1 = 0.681668. Treat as a binary indicator provisionally; authoritative definition pending.
+- Body/subject length columns created locally. Grouped descriptive-statistics output was truncated, so numeric comparison not yet captured.
 
 ### Experiment register
 
@@ -99,6 +107,7 @@ No experiments have been run or verified yet. For every run record: run ID/date,
 | 2026-12-05 | Created project roadmap | Initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a | Verify CEAS_08 and start EDA |
 | 2026-12-05 | Added persistent handoff, trackers and update protocol | Prior roadmap revision | Phase 1 next |
 | 2026-12-05 | Initial CEAS_08 inspection completed locally | User-reported shape, schema, missingness and label counts | Duplicate analysis, urls semantics, text lengths, provenance and label verification |
+| 2026-12-07 | Duplicate and URL EDA; filled missing subjects; created length features | User-reported notebook outputs | Verify label and URL semantics; capture full length summaries; inspect near-duplicates/templates |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
