@@ -25,13 +25,13 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | None confirmed |
-| Blockers | Exact label mapping is now supported by the 2024 curation paper; semantic edge cases (newsletter/spam vs phishing) need a documented sample audit; compute environment not selected |
+| Blockers | CEAS_08 label definitions and whether they support a phishing-vs-legitimate target need careful source-level validation; compute environment not selected |
 
 ### Next session: concrete steps
 
 - [x] Find the authoritative Zenodo dataset record and record its DOI, version and license; record file checksum.
-- [x] Verify CEAS_08 class counts and label meanings against the authors' 2024 ICMI paper, Table I: 17,312 legitimate and 21,842 scam emails. The CSV's observed label counts align exactly, so use `0 = legitimate`, `1 = authors' scam/phishing positive class` for the binary experiment. Important limitation: this is the authors' curated scam/phishing operational label, not a user-personal 'unimportant mail' label and not proof every positive is credential-theft phishing. Audit ambiguous newsletters/promotions; do not manually relabel without defensible criteria.
-- [ ] Confirm `urls` definition from paper: authors explicitly state 1 means URL(s) present in email body and 0 means absent. Mark definition verified.
+- [ ] Verify the exact CEAS_08 label mapping and annotation rules from the original paper/source documentation before treating labels as phishing vs legitimate. The class counts matching a paper's reported counts is useful evidence, but is not by itself proof of label semantics. Keep the raw labels unchanged while investigating.
+- [ ] Verify the `urls` column definition from authoritative documentation before using it as a model feature.
 - [x] Confirm observed CEAS_08 columns; label semantics still need authoritative confirmation.
 - [ ] Choose a local Python environment or Colab with the user; document setup.
 - [ ] Record local file path and calculate checksum; user has loaded the CSV locally, but exact path/checksum not supplied.
@@ -90,15 +90,15 @@ Update with actual file paths, purpose, commands to reproduce, artifact location
 
 - User inspected three examples per class. Label 0 examples included SquirrelMail/Python/Perl mailing-list messages; label 1 examples included commercial promotions and a CNN Daily Top 10 newsletter. This raises a possible noisy-label / spam-versus-phishing distinction; examples alone do not establish label semantics. Do not relabel based on intuition; verify source annotations and document any label-quality audit.
 
-The user-provided examples include a CNN Daily Top 10 newsletter in label 1 and technical mailing-list messages in label 0. This warrants an audit but does not prove a labeling error. The Zenodo record's ICMI 2024 paper explicitly distinguishes legitimate and scam emails and reports CEAS-08 counts: 17,312 legitimate and 21,842 scam. These exactly match the user's observed counts for labels 0 and 1, respectively. The paper also defines `Urls` as binary: 1 when URL(s) occur in the email body, 0 otherwise. Therefore adopt `0 = legitimate`, `1 = authors' scam/phishing positive class` for the intended binary experiment. Scope caveat: the paper uses the term scam; it does not mean any message the user personally considers unimportant is phishing. A newsletter in label 1 should trigger a data-quality/definition audit, not subjective relabeling. Sources: https://doi.org/10.1109/ICMI60790.2024.10585821 and https://zenodo.org/records/8339691.
+The user-provided examples include a CNN Daily Top 10 newsletter in label 1 and technical mailing-list messages in label 0. This warrants an audit but does not prove a labeling error. The Zenodo record and its cited 2024 papers are the dataset provenance references. Although reported class counts match the user's CSV, do not assume this alone proves the exact numeric label mapping or that every positive example is narrowly phishing. Verify the paper's full methodology/codebook and inspect source annotations. A newsletter that the user considers unimportant is not automatically phishing; do not silently relabel it. Sources: https://doi.org/10.1109/ICMI60790.2024.10585821 and https://zenodo.org/records/8339691.
 
 ### Experiment register
 
 No experiments have been run or verified yet. For every run record: run ID/date, commit, dataset version and split IDs, model/configuration, seed, hardware, training command, metrics, latency, escalation budget, artifact path and interpretation. Keep validation and locked test results separate.
 
-### Project target and label policy (decision 2026-12-07)
+### Project target and label policy (original project scope)
 
-User-selected objective: binary phishing-vs-legitimate email classification. For CEAS_08, follow the dataset authors' operational labels: `label=0` legitimate (17,312 rows) and `label=1` scam/phishing positive class (21,842 rows). The exact counts match the user's CSV. Use the term **scam/phishing** when describing the source labels and explain the limitation when presenting the project as phishing detection. Do not redefine the target as 'important vs unimportant'; a newsletter may be unwanted but is not automatically phishing. Do not change labels based on personal preference or a single sample. Audit a small stratified sample of label 1 and ambiguous examples using explicit criteria (deception, impersonation, credential/payment/data theft, malicious link/attachment or fraudulent solicitation). If the sample reveals meaningful label noise, document it and either keep the authors' labels for reproducibility or create a separate, transparently adjudicated subset; never silently overwrite source labels. For evaluation, report limitations and avoid claiming perfect phishing-only ground truth.
+The user's chosen objective is **binary phishing-vs-legitimate email detection**. Keep this as the project's goal. Do not silently change the project into generic spam detection, newsletter filtering, or important-vs-unimportant email classification. CEAS_08 is the first candidate dataset, but its numeric label mapping and annotation policy must be verified before training. Preserve the original source labels in a raw column; do not manually relabel newsletters or advertisements based on personal preference. If the dataset's labels do not cleanly represent phishing vs legitimate, report the limitation and discuss a defensible alternative dataset or a separately documented, human-reviewed subset with explicit criteria. The research architecture remains TF-IDF + Logistic Regression, DistilBERT, confidence routing and a learned selector.
 
 ### Decision log
 
@@ -110,7 +110,7 @@ User-selected objective: binary phishing-vs-legitimate email classification. For
 | 20% escalation budget | Initial proposed comparison point; also sweep budgets |
 | Group-aware data splits | Planned to prevent duplicate/template leakage |
 | Frontend/backend | Optional after ML experiments |
-| Dataset selection and label mapping | CEAS_08 author counts map to label 0 legitimate / label 1 scam-phishing; audit semantic edge cases |
+| Dataset selection and label mapping | Pending verification against the original source annotation rules |
 
 ### Session history (append, do not overwrite)
 
