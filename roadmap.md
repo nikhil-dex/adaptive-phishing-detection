@@ -14,14 +14,14 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 6. Mark tasks complete only when evidence exists. Distinguish implemented, tested, trained, evaluated and merged. Never invent dataset counts, metrics, tests or results. Record failures and negative results too.
 7. If GitHub access is unavailable, ask for the latest roadmap or relevant files and provide a handoff update the user can save. Do not pretend to have read or updated the repository.
 
-### Current checkpoint (2026-12-07)
+### Current checkpoint (2026-12-08)
 
 | Field | Current value |
 | --- | --- |
 | Active phase | Phase 1 — Data and EDA |
 | Status | In progress; initial local dataset inspection complete |
 | Last completed task | User reported loading CEAS_08 and inspecting shape, schema, missingness, types and label counts |
-| Next task | Inspect extreme-length emails and audit a small sample of label-1 records for ambiguous newsletters/spam; preserve original labels |
+| Next task | Inspect the single conflicting duplicate group and extreme-length emails; verify Kaggle dataset provenance, license and annotation rules |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | None confirmed |
@@ -91,6 +91,18 @@ Update with actual file paths, purpose, commands to reproduce, artifact location
 - User inspected three examples per class. Label 0 examples included SquirrelMail/Python/Perl mailing-list messages; label 1 examples included commercial promotions and a CNN Daily Top 10 newsletter. This raises a possible noisy-label / spam-versus-phishing distinction; examples alone do not establish label semantics. Do not relabel based on intuition; verify source annotations and document any label-quality audit.
 
 The user-provided examples include a CNN Daily Top 10 newsletter in label 1 and technical mailing-list messages in label 0. This warrants an audit but does not prove a labeling error. The Zenodo record and its cited 2024 papers are the dataset provenance references. Although reported class counts match the user's CSV, do not assume this alone proves the exact numeric label mapping or that every positive example is narrowly phishing. Verify the paper's full methodology/codebook and inspect source annotations. A newsletter that the user considers unimportant is not automatically phishing; do not silently relabel it. Sources: https://doi.org/10.1109/ICMI60790.2024.10585821 and https://zenodo.org/records/8339691.
+
+
+
+### Second dataset candidate EDA — Kaggle Phishing Email Dataset (2026-12-08)
+
+User-reported inspection of `Phishing_Email.csv`: shape 18,650 x 3; columns `Unnamed: 0`, `Email Text`, `Email Type`; 16 missing email texts; 0 missing labels. Counts: Safe Email 11,322 (60.71%), Phishing Email 7,328 (39.29%). Full-row duplicates 0; duplicate email-text rows reported 1,112. A group-level check found **1 conflicting duplicate-text group** (at least one identical text occurs with multiple labels); exact rows/text and count of affected records not yet inspected. Do not deduplicate until this conflict is reviewed.
+
+User-reported length stats: phishing email text count 7,312, mean 1,613.92 chars, median 732, max 129,635; safe count 11,322, mean 3,493.01 chars, median 994.5, max 17,036,692. Word-count mean: phishing 301.85, safe 685.87; maxima 11,625 and 3,527,576 respectively. Extreme maxima require inspection for malformed/concatenated data and parsing artifacts before tokenization.
+
+URL regex findings (heuristic, not exhaustive): URL-present proportion phishing 11.16%, safe 29.70%; average regex URL count phishing 0.2893, safe 1.0148. Pattern prevalence by class: HTTP phishing 10.78%, safe 27.50%; HTTPS phishing 2.12%, safe 5.31%; WWW phishing 6.21%, safe 19.13%; IP-based URL phishing 1.36%, safe 0.03%. Pattern counts can overlap. The regex does not prove a URL is clickable or malicious and may miss bare/obfuscated/HTML-encoded forms. Unexpectedly higher ordinary URL prevalence in safe emails is plausible for newsletters and mailing lists; IP URL prevalence is higher in phishing, but absolute prevalence is low. No causal or standalone predictive claim.
+
+This dataset is still only a **candidate**. Provenance, license, original label-generation process, source composition, duplicates/conflict handling and whether positive labels mean phishing specifically rather than broader spam/scam remain unverified. Keep CEAS_08 as a comparison candidate. Do not alter the project's strict phishing-vs-legitimate objective or original model-selection architecture. Do not change raw labels or choose a final dataset until evidence review is complete.
 
 ### Experiment register
 
