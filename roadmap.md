@@ -34,7 +34,10 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 - [x] Confirm observed CEAS_08 columns; label semantics still need authoritative confirmation.
 - [ ] Choose a local Python environment or Colab with the user; document setup.
 - [ ] Record local file path and calculate checksum; user has loaded the CSV locally, but exact path/checksum not supplied.
-- [ ] Create/commit data/README.md and notebooks/01_eda.ipynb; inspect near-duplicates/templates, URL semantics and complete text-length summaries.
+- [x] Capture full body/subject length summaries.
+- [ ] Run label-by-URL crosstab and inspect safe, redacted examples from each label.
+- [ ] Inspect extreme body-length records and near-duplicate/template leakage.
+- [ ] Create/commit data/README.md and notebooks/01_eda.ipynb; verify label and URL semantics.
 - [ ] Update this checkpoint and Phase 1 checklist with verified findings and the next unfinished action.
 
 Do not start model training until data provenance, labels and leakage-aware split design are understood.
@@ -64,7 +67,7 @@ Do not start model training until data provenance, labels and leakage-aware spli
 
 ### Initial dataset inspection (user-reported; updated 2026-12-07)
 
-User-reported local notebook output: shape (39154, 7); columns sender, receiver, date, subject, body, label, urls. Missing receiver: 462; subject: 28; all other columns: 0. Label and urls are int64; remaining columns are object. Label 1: 21,842 (55.78%); label 0: 17,312 (44.22%). Label semantics and urls definition remain unverified. Initial plan: subject and body as text features; exclude sender/receiver from baseline, retain date for leakage analysis. Do not delete duplicates before inspecting groups and conflicting labels. Next run duplicate counts (all columns, body, subject/body), urls value counts and grouped summary, text length summaries and class count plot. User additionally filled 28 missing subject values with empty strings in the local DataFrame (whether this is saved in a notebook/file is not independently verified). Exact duplicate counts reported: full rows 0, body 0, subject+body 0. `urls` values: 1 = 26,232; 0 = 12,922. By label, mean `urls`: label 0 = 0.655210; label 1 = 0.681668. This suggests a binary flag and only a small difference in URL prevalence; verify its definition in source metadata before using it. User created `body_length` and `subject_length`, but the grouped describe output was truncated in the chat, so length comparison is pending. No duplicate removal or model training confirmed.
+User-reported local notebook output: shape (39154, 7); columns sender, receiver, date, subject, body, label, urls. Missing receiver: 462; subject: 28; all other columns: 0. Label and urls are int64; remaining columns are object. Label 1: 21,842 (55.78%); label 0: 17,312 (44.22%). Label semantics and urls definition remain unverified. Initial plan: subject and body as text features; exclude sender/receiver from baseline, retain date for leakage analysis. Do not delete duplicates before inspecting groups and conflicting labels. Next run duplicate counts (all columns, body, subject/body), urls value counts and grouped summary, text length summaries and class count plot. User additionally filled 28 missing subject values with empty strings in the local DataFrame (whether this is saved in a notebook/file is not independently verified). Exact duplicate counts reported: full rows 0, body 0, subject+body 0. `urls` values: 1 = 26,232; 0 = 12,922. By label, mean `urls`: label 0 = 0.655210; label 1 = 0.681668. This suggests a binary flag and only a small difference in URL prevalence; verify its definition in source metadata before using it. User created `body_length` and `subject_length`. Full grouped statistics now reported: label 0 body length mean 2542.19, median 1252, Q1 709, Q3 2468, max 143996; subject mean 48.08, median 45, Q1 33, Q3 61, max 268. Label 1 body mean 801.38, median 278, Q1 160.25, Q3 566, max 10782; subject mean 31.61, median 27, Q1 20, Q3 40, max 285. Both groups have 17,312 and 21,842 observations respectively. Label 0 messages are substantially longer in this dataset; label semantics remain unverified, so do not interpret this as a phishing-vs-legitimate behavioral conclusion yet. Long-tail body lengths suggest inspect extreme records and consider truncation/token limits later. No duplicate removal or model training confirmed.
 
 ### Implementation and artifact inventory
 
@@ -82,7 +85,7 @@ Update with actual file paths, purpose, commands to reproduce, artifact location
 - Exact duplicate full rows: 0; duplicate body: 0; duplicate subject+body: 0.
 - Missing subject values: filled with empty strings in the user's working DataFrame (28 records originally).
 - `urls`: 1 = 26,232; 0 = 12,922. Mean by label: label 0 = 0.655210; label 1 = 0.681668. Treat as a binary indicator provisionally; authoritative definition pending.
-- Body/subject length columns created locally. Grouped descriptive-statistics output was truncated, so numeric comparison not yet captured.
+- Body/subject length columns created locally. Label 0: body mean 2542.19, median 1252, Q1 709, Q3 2468, max 143996; subject mean 48.08, median 45, Q1 33, Q3 61, max 268. Label 1: body mean 801.38, median 278, Q1 160.25, Q3 566, max 10782; subject mean 31.61, median 27, Q1 20, Q3 40, max 285. Label 0 messages are markedly longer in this dataset. Label meanings are still unverified, so no semantic interpretation should be attached to this difference.
 
 ### Experiment register
 
@@ -107,7 +110,7 @@ No experiments have been run or verified yet. For every run record: run ID/date,
 | 2026-12-05 | Created project roadmap | Initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a | Verify CEAS_08 and start EDA |
 | 2026-12-05 | Added persistent handoff, trackers and update protocol | Prior roadmap revision | Phase 1 next |
 | 2026-12-05 | Initial CEAS_08 inspection completed locally | User-reported shape, schema, missingness and label counts | Duplicate analysis, urls semantics, text lengths, provenance and label verification |
-| 2026-12-07 | Duplicate and URL EDA; filled missing subjects; created length features | User-reported notebook outputs | Verify label and URL semantics; capture full length summaries; inspect near-duplicates/templates |
+| 2026-12-07 | Duplicate and URL EDA; filled missing subjects; created length features; captured complete length summaries | User-reported notebook outputs | Verify label and URL semantics; inspect extreme lengths and near-duplicates/templates |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
