@@ -25,12 +25,12 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | None confirmed |
-| Blockers | Exact dataset record, license and labels not verified; compute environment not selected |
+| Blockers | CEAS_08 label mapping and `urls` definition still need source-level confirmation; compute environment not selected |
 
 ### Next session: concrete steps
 
 - [x] Find the authoritative Zenodo dataset record and record its DOI, version and license; record file checksum.
-- [ ] Obtain authoritative source documentation for exact label and `urls` semantics. Public secondary descriptions conflict: some describe label 1 as spam/unsolicited, others as phishing/spam. Treat task as potentially mixed spam/phishing until resolved.
+- [ ] Obtain authoritative source documentation for exact CEAS_08 label and `urls` semantics. The Zenodo record identifies the collection and cites two 2024 papers; the ISDFS paper abstract describes the 11 curated datasets as phishing and legitimate. This does not yet establish the exact mapping/annotation procedure for this CEAS_08 CSV. Keep the label interpretation provisional; do not assume the CNN newsletter sample proves a mislabeled row.
 - [x] Confirm observed CEAS_08 columns; label semantics still need authoritative confirmation.
 - [ ] Choose a local Python environment or Colab with the user; document setup.
 - [ ] Record local file path and calculate checksum; user has loaded the CSV locally, but exact path/checksum not supplied.
@@ -89,7 +89,7 @@ Update with actual file paths, purpose, commands to reproduce, artifact location
 
 - User inspected three examples per class. Label 0 examples included SquirrelMail/Python/Perl mailing-list messages; label 1 examples included commercial promotions and a CNN Daily Top 10 newsletter. This raises a possible noisy-label / spam-versus-phishing distinction; examples alone do not establish label semantics. Do not relabel based on intuition; verify source annotations and document any label-quality audit.
 
-The user-provided examples include a CNN Daily Top 10 newsletter in label 1 and technical mailing-list messages in label 0. This supports auditing label quality and task definition, but does not prove an annotation error: unsolicited newsletter/spam may be positive under the source's taxonomy. A secondary dataset description explicitly describes label 1 as spam/unsolicited rather than confirmed phishing; another describes it as phishing/spam. The Zenodo record lists the dataset and files but the label codebook has not yet been confirmed from primary documentation. Cite the Zenodo record and associated dataset paper when writing the final data card; do not market the current target as phishing-only without resolving this.
+The user-provided examples include a CNN Daily Top 10 newsletter in label 1 and technical mailing-list messages in label 0. This warrants an audit but does not prove a labeling error. The Zenodo record describes the 11-dataset collection and cites two 2024 papers. The ISDFS paper abstract describes the curated emails as phishing and legitimate; the ICMI paper's accessible excerpt reports CEAS-08 curation counts and a discrepancy-handling step. The exact CEAS_08 label mapping and treatment of newsletters/spam have not yet been verified from the full paper/codebook. Keep labels provisional; do not infer spam mapping from third-party mirrors or sample intuition. Sources: https://zenodo.org/records/8339691 ; https://doi.org/10.1109/ISDFS60797.2024.10527344 ; https://doi.org/10.1109/ICMI60790.2024.10585821.
 
 ### Experiment register
 
@@ -105,7 +105,7 @@ No experiments have been run or verified yet. For every run record: run ID/date,
 | 20% escalation budget | Initial proposed comparison point; also sweep budgets |
 | Group-aware data splits | Planned to prevent duplicate/template leakage |
 | Frontend/backend | Optional after ML experiments |
-| Dataset selection and label mapping | Pending verification |
+| Dataset selection and label mapping | Collection provenance confirmed; per-file label mapping pending |
 
 ### Session history (append, do not overwrite)
 
@@ -116,7 +116,7 @@ No experiments have been run or verified yet. For every run record: run ID/date,
 | 2026-12-05 | Initial CEAS_08 inspection completed locally | User-reported shape, schema, missingness and label counts | Duplicate analysis, urls semantics, text lengths, provenance and label verification |
 | 2026-12-07 | Duplicate and URL EDA; filled missing subjects; created length features; captured complete length summaries | User-reported notebook outputs | Verify label and URL semantics; inspect extreme lengths and near-duplicates/templates |
 | 2026-12-07 | URL-by-label crosstab and six example emails reviewed | User-reported outputs; URL prevalence 65.52% vs 68.17%; sample content categories recorded | Investigate label quality and source definitions; inspect extreme-length records and templates |
-| 2026-12-07 | Reviewed public dataset descriptions for label convention | Zenodo record and secondary corpus documentation; definitions are inconsistent in public descriptions | Confirm from primary paper/source annotations; describe task conservatively as spam/phishing if unresolved |
+| 2026-12-07 | Reviewed the supplied Zenodo description and original paper citations; checked accessible paper abstracts/excerpts | Zenodo record 8339691; ISDFS DOI 10.1109/ISDFS60797.2024.10527344; ICMI DOI 10.1109/ICMI60790.2024.10585821 | Confirm CEAS_08 label mapping and `urls` definition from primary paper/codebook/source data |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
