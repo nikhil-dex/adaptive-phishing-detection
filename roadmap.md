@@ -21,7 +21,7 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Active phase | Phase 1 — Data and EDA |
 | Status | In progress; initial local dataset inspection complete |
 | Last completed task | User reported loading CEAS_08 and inspecting shape, schema, missingness, types and label counts |
-| Next task | Inspect the single conflicting duplicate group and extreme-length emails; verify Kaggle dataset provenance, license and annotation rules |
+| Next task | Confirm whether the 533 displayed duplicate rows are literal `empty` placeholders; investigate the 17M-character record and CSV parsing; verify Kaggle provenance/license/labels |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | None confirmed |
@@ -103,6 +103,16 @@ User-reported length stats: phishing email text count 7,312, mean 1,613.92 chars
 URL regex findings (heuristic, not exhaustive): URL-present proportion phishing 11.16%, safe 29.70%; average regex URL count phishing 0.2893, safe 1.0148. Pattern prevalence by class: HTTP phishing 10.78%, safe 27.50%; HTTPS phishing 2.12%, safe 5.31%; WWW phishing 6.21%, safe 19.13%; IP-based URL phishing 1.36%, safe 0.03%. Pattern counts can overlap. The regex does not prove a URL is clickable or malicious and may miss bare/obfuscated/HTML-encoded forms. Unexpectedly higher ordinary URL prevalence in safe emails is plausible for newsletters and mailing lists; IP URL prevalence is higher in phishing, but absolute prevalence is low. No causal or standalone predictive claim.
 
 This dataset is still only a **candidate**. Provenance, license, original label-generation process, source composition, duplicates/conflict handling and whether positive labels mean phishing specifically rather than broader spam/scam remain unverified. Keep CEAS_08 as a comparison candidate. Do not alter the project's strict phishing-vs-legitimate objective or original model-selection architecture. Do not change raw labels or choose a final dataset until evidence review is complete.
+
+
+
+### Second candidate EDA follow-up — duplicate-group and long-record inspection (user-reported; 2026-12-08)
+
+The displayed `conflict_rows` output contains 533 rows whose `Email Text` appears to be the literal placeholder `empty` (length 5, word_count 1), with both Phishing Email and Safe Email labels. This suggests the single conflicting duplicate-text group may be a shared placeholder for empty/missing content rather than a genuine repeated email. **Not yet confirmed**: inspect with `df['Email Text'].value_counts(dropna=False).head()`, `repr(conflicting_texts[0])`, and counts by label for the exact group. The original missing-value count was 16, so do not assume these 533 placeholders are simply the original NaNs; determine whether the source CSV contains literal 'empty' strings or a preprocessing replacement.
+
+Top five long-record previews reported: largest is Safe Email, 17,036,692 chars, begins with `0,"Subject: great part-time or summer job ...`; other examples include safe weblog/newsletter text (194,978 chars), a Phishing Email with MIME headers and GB2312 encoded content (129,635 chars), safe Enron/news digest text (120,761 chars), and safe Yahoo Groups newsletter text (107,989 chars). The largest record's CSV-like prefix and extraordinary size strongly suggest a malformed/concatenated record or parsing artifact, but verify before excluding. Other long examples are historical email threads/newsletters and may be legitimate long messages.
+
+Next checks: (1) inspect exact placeholder value and per-class counts; (2) inspect original CSV row/quoting for the 17M record if possible; (3) count records above sensible length thresholds and inspect representative samples; (4) retain original raw data and create a documented cleaned view rather than deleting source records silently. Do not deduplicate or remove outliers until these checks are complete.
 
 ### Experiment register
 
