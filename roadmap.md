@@ -18,13 +18,13 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 
 | Field | Current value |
 | --- | --- |
-| Active phase | Phase 1 — Data and EDA |
-| Status | Cleaning, feature extraction and initial splits passed locally (user-reported); persistence/documentation pending |
-| Last completed task | Phase 1 single-cell run: 17,534 cleaned emails, 11 candidate features, stratified 70/15/15 splits, zero exact text overlap |
-| Next task | Save prepared split files locally; reserve independent selector-training data from development data before base-model training; document source/license and start TF-IDF + Logistic Regression |
+| Active phase | Phase 2 — Fast ML baseline (TF-IDF + Logistic Regression) |
+| Status | Phase 1 checks passed locally; prepared CSVs saved; Phase 2 notebook created and train/validation CSVs loaded locally |
+| Last completed task | User created `notebooks/04_logistic_regression.ipynb` and loaded `train.csv` and `validation.csv` successfully |
+| Next task | Verify loaded train/validation/test shapes, columns, labels and missing text; then fit first TF-IDF + Logistic Regression baseline |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
-| Training / experiments | None confirmed |
+| Training / experiments | No model training confirmed yet |
 | Blockers | Dataset license/version and local saved artifacts not yet verified; original labels accepted as supplied; near-duplicate/campaign leakage not assessed |
 
 ### Next session: concrete steps
@@ -151,7 +151,7 @@ The objective remains **binary phishing-vs-legitimate email detection**. For thi
 | 2026-12-07 | URL-by-label crosstab and six example emails reviewed | User-reported outputs; URL prevalence 65.52% vs 68.17%; sample content categories recorded | Investigate label quality and source definitions; inspect extreme-length records and templates |
 | 2026-12-07 | Reviewed the supplied Zenodo description and original paper citations; checked accessible paper abstracts/excerpts | Zenodo record 8339691; ISDFS DOI 10.1109/ISDFS60797.2024.10527344; ICMI DOI 10.1109/ICMI60790.2024.10585821 | Confirm CEAS_08 label mapping and `urls` definition from primary paper/codebook/source data |
 
-| 2026-12-09 | Phase 1 single-cell cleaning, features and stratified splits passed locally | User-reported final report: 17,534 rows, 11 features, zero missing/duplicates/exact split overlaps | Persist splits, document limitations, prepare independent selector training and baseline |
+| 2026-12-09 | Phase 1 single-cell cleaning, features and stratified splits passed locally; user saved cleaned/train/validation/test CSVs | User-reported final report: 17,534 rows, 11 features, zero missing/duplicates/exact split overlaps | Baseline notebook created; verify data loading and train TF-IDF + Logistic Regression |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
@@ -347,3 +347,5 @@ Complete Phase 1 before implementing the transformer or selector. The next concr
 ### Practical project scope note (2026-12-08)
 
 The user explicitly chose a pragmatic resume-project approach: use available data and tools that work; do not over-engineer dataset curation or pursue strict research-grade perfection. This does not mean hiding limitations or fabricating quality claims. Prefer a simple reproducible pipeline, transparent cleaning decisions, fair train/test separation and clear metric reporting. Do not change the project's objective or model-selection architecture.
+
+| 2026-12-09 | Created `04_logistic_regression.ipynb` and loaded train/validation CSVs locally | User report in chat; test CSV not yet confirmed loaded | Verify dataset shapes/labels/missing values, then train baseline |
