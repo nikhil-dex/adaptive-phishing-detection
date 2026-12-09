@@ -21,7 +21,7 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Active phase | Phase 2 — Fast ML baseline (TF-IDF + Logistic Regression) |
 | Status | Phase 1 checks passed and processed CSVs saved locally; first TF-IDF + Logistic Regression baseline trained and evaluated on validation set |
 | Last completed task | First TF-IDF + Logistic Regression pipeline trained; validation report and confusion matrix received from user |
-| Next task | Manually categorize representative false negatives/positives using full redacted text; then compare baseline variants and save fitted pipeline |
+| Next task | Continue validation error categorization and compare DistilBERT corrections/regressions; save baseline pipeline and configuration |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | Baseline trained locally; validation results recorded below; model artifact not yet confirmed saved |
@@ -137,6 +137,16 @@ The user inspected the 10 lowest-confidence false negatives and 10 highest-confi
 Initial interpretation: errors appear to include promotional, newsletter, mailing-list and transactional content on both sides. This may reflect overlap in language/content and possible ambiguity/noise in dataset labels. These snippets are truncated; do not relabel any examples based only on previews. Inspect full messages safely and record a human-readable error category (e.g. marketing/newsletter, transactional, mailing list, suspicious solicitation, credential lure, unclear) while preserving the dataset's original label. The false-negative examples have predicted phishing probabilities around 0.256–0.337; false positives around 0.598–0.939. Current threshold is the default 0.5.
 
 Next: inspect complete redacted examples; summarize common words/phrases and error categories; test threshold/precision-recall trade-off on validation only after error review. Do not tune threshold on test data. DistilBERT comparison later should check which of these fast-model errors it fixes versus introduces.
+
+
+
+### Expanded validation error review — uploaded examples (user-provided; 2026-12-09)
+
+Reviewed five false negatives and five false positives from the user's uploaded Pasted text(4).txt excerpt. False negatives (actual phishing, predicted safe) include a hotel exhibition promotion, Ford military vehicle sales offer, short 'your document please read attached file' lure, a museum/legal-text message, and an unusual wealth/business opportunity solicitation. False positives (actual safe, predicted phishing) include opt-in Motley Fool investment newsletters, Compaq scanner/product promotion, Foot Locker discount coupon, and Energy News Live registration/welcome messages.
+
+Interpretation: the classifier appears to learn promotional/marketing/urgency/investment vocabulary. Such wording appears in both classes. Some positive-class examples look like bulk commercial spam or suspicious solicitation rather than clearly demonstrated credential theft or impersonation; some safe examples are marketing/newsletter messages. This suggests the dataset's class distinction may be broader/noisier than strict phishing vs legitimate. It does not prove any individual label is wrong: full context, headers, links and source annotations are unavailable in the excerpts. Preserve original labels; do not manually relabel based on these previews. For the portfolio project, disclose the dataset limitation and categorize errors for discussion.
+
+Suggested error categories for manual review: (1) commercial promotion/newsletter, (2) transactional/registration confirmation, (3) suspicious attachment/document lure, (4) fraudulent solicitation/business opportunity, (5) ordinary discussion/news digest, (6) unclear. Do not open links or attachments. Continue with additional error analysis and model comparison; compare DistilBERT's corrections and regressions against this baseline.
 
 ### Experiment register
 
@@ -369,3 +379,4 @@ The user explicitly chose a pragmatic resume-project approach: use available dat
 | 2026-12-09 | Created `04_logistic_regression.ipynb` and loaded train/validation CSVs locally | User report in chat; train 12,273, validation 2,630, test 2,631 | Train first TF-IDF + Logistic Regression baseline |
 | 2026-12-09 | Trained and evaluated first TF-IDF + Logistic Regression baseline | User-reported validation report and confusion matrix: [[1629,18],[36,947]], accuracy 97.95%, phishing recall 96.34% | Error samples reviewed; categorize full examples, save pipeline and compare baseline variants |
 | 2026-12-09 | Reviewed 10 sample false negatives and 10 sample false positives | User-provided previews; promotions/newsletters/transactional content appear among both error types | Audit full examples and preserve source labels; evaluate threshold trade-offs on validation |
+| 2026-12-09 | Reviewed uploaded detailed previews of five false negatives and five false positives | Pasted text(4).txt; commercial promotions, newsletter/registration emails, document lure and solicitation observed | Preserve labels; document dataset ambiguity; continue error analysis and compare DistilBERT |
