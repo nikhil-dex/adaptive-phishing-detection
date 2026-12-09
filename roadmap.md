@@ -14,18 +14,18 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 6. Mark tasks complete only when evidence exists. Distinguish implemented, tested, trained, evaluated and merged. Never invent dataset counts, metrics, tests or results. Record failures and negative results too.
 7. If GitHub access is unavailable, ask for the latest roadmap or relevant files and provide a handoff update the user can save. Do not pretend to have read or updated the repository.
 
-### Current checkpoint (2026-12-08)
+### Current checkpoint (2026-12-09)
 
 | Field | Current value |
 | --- | --- |
 | Active phase | Phase 1 — Data and EDA |
-| Status | In progress; practical primary dataset selected and EDA mostly complete |
-| Last completed task | User selected the Kaggle `Phishing_Email.csv` dataset as the practical primary dataset and completed core EDA |
-| Next task | Quantify duplicate excess rows; decide a documented treatment for the malformed/extreme record; finalize a reproducible cleaned dataset and begin the TF-IDF + Logistic Regression baseline |
+| Status | Cleaning, feature extraction and initial splits passed locally (user-reported); persistence/documentation pending |
+| Last completed task | Phase 1 single-cell run: 17,534 cleaned emails, 11 candidate features, stratified 70/15/15 splits, zero exact text overlap |
+| Next task | Save prepared split files locally; reserve independent selector-training data from development data before base-model training; document source/license and start TF-IDF + Logistic Regression |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | None confirmed |
-| Blockers | Kaggle dataset provenance/license and label quality are not fully independently verified; one extreme record needs a practical documented treatment; compute environment not selected |
+| Blockers | Dataset license/version and local saved artifacts not yet verified; original labels accepted as supplied; near-duplicate/campaign leakage not assessed |
 
 ### Next session: concrete steps
 
@@ -37,9 +37,9 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 - [ ] Record local file path and calculate checksum; user has loaded the CSV locally, but exact path/checksum not supplied.
 - [x] Capture full body/subject length summaries.
 - [x] Run label-by-URL crosstab and inspect safe, redacted examples from each label.
-- [ ] Count duplicate excess rows; deduplicate exact repeated email text before splitting for this portfolio experiment, preserving the raw dataset and documenting the operation.
-- [ ] Inspect and document treatment of the single 17M-character malformed/extreme record; do not let it distort tokenization.
-- [ ] Finish `notebooks/02_phishing_dataset_eda.ipynb` and `data/README.md` for the selected dataset; record cleaning counts and limitations.
+- [x] Count duplicate excess rows and deduplicate exact text: 563 removed, no conflicting groups.
+- [x] Exclude one 17,036,692-character safe record using a practical >1,000,000-character cutoff; parsing origin not verified.
+- [ ] Save prepared split files and document `notebooks/03_phishing_dataset_kaggle.ipynb` (local notebook path surfaced by browser tab) and `data/README.md`; record cleaning counts and limitations.
 - [ ] Update this checkpoint and Phase 1 checklist with verified findings and the next unfinished action.
 
 After the remaining basic cleaning decisions, proceed to the baseline. Keep the test set held out and avoid duplicate-text leakage. This is a practical resume project: document known limitations instead of spending excessive time trying to create a perfect research corpus.
@@ -49,7 +49,7 @@ After the remaining basic cleaning decisions, proceed to the baseline. Keep the 
 | Milestone | Status | Evidence |
 | --- | --- | --- |
 | Repository and planning | Done | roadmap.md; initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a |
-| Phase 1: Data and EDA | In progress | User-reported notebook output; see dataset inspection below |
+| Phase 1: Data and EDA | Local data checks passed; persistence pending | User-reported 17,534 rows and zero exact overlap; see final Phase 1 report |
 | Phase 2: Fast baseline | Not started | — |
 | Phase 3: Transformer | Not started | — |
 | Phase 4: Confidence cascade | Not started | — |
@@ -61,7 +61,7 @@ After the remaining basic cleaning decisions, proceed to the baseline. Keep the 
 
 | Dataset | Role | Status | Record/version/license | Rows / labels / checksum | Local path |
 | --- | --- | --- | --- | --- | --- |
-| Kaggle `Phishing_Email.csv` | **Primary practical dataset** | Selected by user; EDA in progress | Kaggle dataset `subhajournal/phishingemails`; license/version still to be recorded from dataset page | 18,650 raw rows; 18,101 after removing 533 literal `empty` and 16 missing-text rows; 7,328 phishing / 11,322 safe before exclusions | User local path not recorded |
+| Kaggle `Phishing_Email.csv` | **Primary practical dataset** | Selected by user; EDA in progress | Kaggle dataset `subhajournal/phishingemails`; license/version still to be recorded from dataset page | 18,650 raw rows; 17,534 final rows (10,978 safe, 6,556 phishing); see final report for exclusions | User local path not recorded |
 | CEAS_08.csv | Earlier exploratory candidate / backup | EDA performed; not selected as primary | Zenodo record 8339691, v1 (2023-09-13), CC BY 4.0; MD5 published: 1f0d59191eec892a709995d48cd8decb | 39,154 rows; labels 1: 21,842, 0: 17,312; user has not supplied local checksum | Exact path not independently verified |
 | Enron.csv | Possible robustness data | Candidate only | Pending | Pending | Pending |
 | Nazario.csv | Possible phishing data | Candidate only | Pending | Pending | Pending |
@@ -116,6 +116,10 @@ Top five long-record previews reported: largest is Safe Email, 17,036,692 chars,
 
 Next checks: (1) count duplicate excess rows and inspect representative repeated-text groups; (2) group identical email texts together when splitting; (3) inspect original CSV row/quoting for the 17M record if possible; (4) count records above length thresholds and inspect representative samples; (5) retain raw data and log all exclusions. Do not deduplicate or remove outliers until these checks are complete.
 
+### Final Phase 1 report (2026-12-09; user-reported local run)
+
+Raw 18,650 rows, 3 columns. Excluded 16 missing texts, 533 literal `empty` placeholders, 3 whitespace-only texts, 563 excess exact duplicate rows (473 repeated groups, 1,036 rows in those groups, zero conflicting-label groups after filtering), and one safe record of 17,036,692 characters using >1,000,000-character threshold. Total removed 1,116; final shape (17,534, 14), retention 94.02%. Labels: safe=0 (10,978; 62.61%), phishing=1 (6,556; 37.39%). Zero missing values and exact duplicate texts. Raw CSV retained. Candidate features: email_length, word_count, url_count, contains_url, http, https, www, ip_url, digit_ratio, special_char_ratio, uppercase_ratio. Heuristic URL detection is not exhaustive. Phishing/safe median lengths 764/1,021 chars, URL prevalence 11.44%/30.32%, IP URL prevalence 1.40%/0.03%. Initial split counts: train 12,273 (7,684 safe, 4,589 phishing); validation 2,630 (1,647 safe, 983 phishing); test 2,631 (1,647 safe, 984 phishing). Seed 42, stratified, all three pairwise exact text overlaps zero. These are local user-reported checks, not independently executed or committed data. Save local artifacts and verify dataset source/license before distributing any data. For selector training, reserve a separate portion of training data before base models fit, or generate out-of-fold predictions; do not train selector on validation/test predictions used for final tuning/evaluation. No model training yet.
+
 ### Experiment register
 
 No experiments have been run or verified yet. For every run record: run ID/date, commit, dataset version and split IDs, model/configuration, seed, hardware, training command, metrics, latency, escalation budget, artifact path and interpretation. Keep validation and locked test results separate.
@@ -146,6 +150,8 @@ The objective remains **binary phishing-vs-legitimate email detection**. For thi
 | 2026-12-07 | Duplicate and URL EDA; filled missing subjects; created length features; captured complete length summaries | User-reported notebook outputs | Verify label and URL semantics; inspect extreme lengths and near-duplicates/templates |
 | 2026-12-07 | URL-by-label crosstab and six example emails reviewed | User-reported outputs; URL prevalence 65.52% vs 68.17%; sample content categories recorded | Investigate label quality and source definitions; inspect extreme-length records and templates |
 | 2026-12-07 | Reviewed the supplied Zenodo description and original paper citations; checked accessible paper abstracts/excerpts | Zenodo record 8339691; ISDFS DOI 10.1109/ISDFS60797.2024.10527344; ICMI DOI 10.1109/ICMI60790.2024.10585821 | Confirm CEAS_08 label mapping and `urls` definition from primary paper/codebook/source data |
+
+| 2026-12-09 | Phase 1 single-cell cleaning, features and stratified splits passed locally | User-reported final report: 17,534 rows, 11 features, zero missing/duplicates/exact split overlaps | Persist splits, document limitations, prepare independent selector training and baseline |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
@@ -194,10 +200,10 @@ Learn train/validation/test splits, class imbalance, precision/recall, confusion
 
 ### Phase 1 — Data and EDA (2–4 days; difficulty 3/10)
 - [ ] Download and document source, license, label mapping and dataset version.
-- [ ] Inspect columns, missing values, label counts, lengths, duplicate messages and templates.
-- [ ] Combine subject and body consistently; preserve meaningful URL and punctuation signals without visiting links.
-- [ ] Group exact and near-duplicate emails before splitting; inspect source and time leakage.
-- [ ] Create reproducible group-aware splits, e.g. 60% base training, 15% router training, 10% validation, 15% locked test. Adjust for class/group availability.
+- [x] Inspect columns, missing values, label counts, lengths and exact duplicate messages (template inspection deferred).
+- [x] Preserve Kaggle Email Text as supplied (no separate subject column); extract heuristic URL and punctuation features without visiting links.
+- [x] Remove exact duplicate texts before splitting; zero exact overlap confirmed. Near-duplicate, source and temporal leakage remain limitations.
+- [x] Create stratified 70/15/15 development/test partition, seed 42; exact overlap zero. Before base training, subdivide the 70% training partition into base fitting and held-out selector training (or use out-of-fold predictions); use validation for tuning and keep test locked.
 - [ ] Save split IDs, random seed and EDA plots.
 
 Deliverable: data card and EDA notebook. Fit all learned preprocessing only on the appropriate training split.
@@ -335,7 +341,7 @@ Potential resume bullet (fill in measured results only after completion): Built 
 
 ## 10. Initial starting point (historical; use live checkpoint above for current work)
 
-Complete Phase 1 before implementing the transformer or selector. The first concrete task is to verify and download the CEAS_08 dataset, inspect its label definitions and build the EDA notebook. Learn each phase rather than copying a finished implementation.
+Complete Phase 1 before implementing the transformer or selector. The next concrete task is to persist the selected Kaggle dataset splits and begin the baseline using an independent selector-training partition. Learn each phase rather than copying a finished implementation.
 
 
 ### Practical project scope note (2026-12-08)
