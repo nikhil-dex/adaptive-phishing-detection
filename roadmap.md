@@ -19,12 +19,12 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Field | Current value |
 | --- | --- |
 | Active phase | Phase 2 — Fast ML baseline (TF-IDF + Logistic Regression) |
-| Status | Phase 1 checks passed locally; prepared CSVs saved; Phase 2 notebook created and train/validation CSVs loaded locally |
-| Last completed task | User created `notebooks/04_logistic_regression.ipynb` and loaded `train.csv` and `validation.csv` successfully |
-| Next task | Verify loaded train/validation/test shapes, columns, labels and missing text; then fit first TF-IDF + Logistic Regression baseline |
+| Status | Phase 1 checks passed and processed CSVs saved locally; first TF-IDF + Logistic Regression baseline trained and evaluated on validation set |
+| Last completed task | First TF-IDF + Logistic Regression pipeline trained; validation report and confusion matrix received from user |
+| Next task | Inspect 36 phishing false negatives and 18 safe false positives; save validation error analysis and model artifact; then compare baseline variants |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
-| Training / experiments | No model training confirmed yet |
+| Training / experiments | Baseline trained locally; validation results recorded below; model artifact not yet confirmed saved |
 | Blockers | Dataset license/version and local saved artifacts not yet verified; original labels accepted as supplied; near-duplicate/campaign leakage not assessed |
 
 ### Next session: concrete steps
@@ -50,7 +50,7 @@ After the remaining basic cleaning decisions, proceed to the baseline. Keep the 
 | --- | --- | --- |
 | Repository and planning | Done | roadmap.md; initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a |
 | Phase 1: Data and EDA | Local data checks passed; persistence pending | User-reported 17,534 rows and zero exact overlap; see final Phase 1 report |
-| Phase 2: Fast baseline | Not started | — |
+| Phase 2: Fast baseline | In progress | User-reported validation metrics recorded below; error analysis and baseline comparison pending |
 | Phase 3: Transformer | Not started | — |
 | Phase 4: Confidence cascade | Not started | — |
 | Phase 5: Learned selector | Not started | — |
@@ -119,6 +119,14 @@ Next checks: (1) count duplicate excess rows and inspect representative repeated
 ### Final Phase 1 report (2026-12-09; user-reported local run)
 
 Raw 18,650 rows, 3 columns. Excluded 16 missing texts, 533 literal `empty` placeholders, 3 whitespace-only texts, 563 excess exact duplicate rows (473 repeated groups, 1,036 rows in those groups, zero conflicting-label groups after filtering), and one safe record of 17,036,692 characters using >1,000,000-character threshold. Total removed 1,116; final shape (17,534, 14), retention 94.02%. Labels: safe=0 (10,978; 62.61%), phishing=1 (6,556; 37.39%). Zero missing values and exact duplicate texts. Raw CSV retained. Candidate features: email_length, word_count, url_count, contains_url, http, https, www, ip_url, digit_ratio, special_char_ratio, uppercase_ratio. Heuristic URL detection is not exhaustive. Phishing/safe median lengths 764/1,021 chars, URL prevalence 11.44%/30.32%, IP URL prevalence 1.40%/0.03%. Initial split counts: train 12,273 (7,684 safe, 4,589 phishing); validation 2,630 (1,647 safe, 983 phishing); test 2,631 (1,647 safe, 984 phishing). Seed 42, stratified, all three pairwise exact text overlaps zero. These are local user-reported checks, not independently executed or committed data. Save local artifacts and verify dataset source/license before distributing any data. For selector training, reserve a separate portion of training data before base models fit, or generate out-of-fold predictions; do not train selector on validation/test predictions used for final tuning/evaluation. No model training yet.
+
+### Phase 2 baseline — first validation run (user-reported; 2026-12-09)
+
+Notebook: `04_logistic_regression.ipynb`. Pipeline: `TfidfVectorizer(max_features=100000, ngram_range=(1,2), min_df=2, sublinear_tf=True)` followed by `LogisticRegression(max_iter=1000, random_state=42)`. Fitted on 12,273 training rows; evaluated on 2,630 validation rows. Target mapping: 0=Safe Email, 1=Phishing Email.
+
+Reported classification metrics: safe precision 0.98, recall 0.99, F1 0.98 (support 1,647); phishing precision 0.98, recall 0.96, F1 0.97 (support 983); accuracy 0.98; macro and weighted F1 0.98. Confusion matrix (true rows, predicted columns; labels [0,1]): `[[1629, 18], [36, 947]]`. Thus TN=1,629, FP=18, FN=36, TP=947; phishing recall from counts = 947/983 = 96.34%; 36 phishing emails missed; 18 safe emails flagged as phishing; accuracy = 2,576/2,630 = 97.95%. These are validation metrics only, not test results. High performance should be treated cautiously until error analysis and external/source-aware evaluation; dataset artifacts or overlap beyond exact duplicates may inflate scores.
+
+Next: inspect false negatives and false positives, preferably sorted by predicted phishing probability; save model and vectorizer together as the fitted sklearn Pipeline; compare word-only, word+char features and regularization without touching test set. No test evaluation yet.
 
 ### Experiment register
 
@@ -348,4 +356,5 @@ Complete Phase 1 before implementing the transformer or selector. The next concr
 
 The user explicitly chose a pragmatic resume-project approach: use available data and tools that work; do not over-engineer dataset curation or pursue strict research-grade perfection. This does not mean hiding limitations or fabricating quality claims. Prefer a simple reproducible pipeline, transparent cleaning decisions, fair train/test separation and clear metric reporting. Do not change the project's objective or model-selection architecture.
 
-| 2026-12-09 | Created `04_logistic_regression.ipynb` and loaded train/validation CSVs locally | User report in chat; test CSV not yet confirmed loaded | Verify dataset shapes/labels/missing values, then train baseline |
+| 2026-12-09 | Created `04_logistic_regression.ipynb` and loaded train/validation CSVs locally | User report in chat; train 12,273, validation 2,630, test 2,631 | Train first TF-IDF + Logistic Regression baseline |
+| 2026-12-09 | Trained and evaluated first TF-IDF + Logistic Regression baseline | User-reported validation report and confusion matrix: [[1629,18],[36,947]], accuracy 97.95%, phishing recall 96.34% | Inspect 36 false negatives and 18 false positives; save pipeline; compare baseline variants |
