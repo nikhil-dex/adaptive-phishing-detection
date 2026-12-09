@@ -21,7 +21,7 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Active phase | Phase 2 — Fast ML baseline (TF-IDF + Logistic Regression) |
 | Status | Phase 1 checks passed and processed CSVs saved locally; first TF-IDF + Logistic Regression baseline trained and evaluated on validation set |
 | Last completed task | First TF-IDF + Logistic Regression pipeline trained; validation report and confusion matrix received from user |
-| Next task | Inspect 36 phishing false negatives and 18 safe false positives; save validation error analysis and model artifact; then compare baseline variants |
+| Next task | Manually categorize representative false negatives/positives using full redacted text; then compare baseline variants and save fitted pipeline |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | Baseline trained locally; validation results recorded below; model artifact not yet confirmed saved |
@@ -127,6 +127,16 @@ Notebook: `04_logistic_regression.ipynb`. Pipeline: `TfidfVectorizer(max_feature
 Reported classification metrics: safe precision 0.98, recall 0.99, F1 0.98 (support 1,647); phishing precision 0.98, recall 0.96, F1 0.97 (support 983); accuracy 0.98; macro and weighted F1 0.98. Confusion matrix (true rows, predicted columns; labels [0,1]): `[[1629, 18], [36, 947]]`. Thus TN=1,629, FP=18, FN=36, TP=947; phishing recall from counts = 947/983 = 96.34%; 36 phishing emails missed; 18 safe emails flagged as phishing; accuracy = 2,576/2,630 = 97.95%. These are validation metrics only, not test results. High performance should be treated cautiously until error analysis and external/source-aware evaluation; dataset artifacts or overlap beyond exact duplicates may inflate scores.
 
 Next: inspect false negatives and false positives, preferably sorted by predicted phishing probability; save model and vectorizer together as the fitted sklearn Pipeline; compare word-only, word+char features and regularization without touching test set. No test evaluation yet.
+
+
+
+### Baseline error analysis — first validation examples (user-reported; 2026-12-09)
+
+The user inspected the 10 lowest-confidence false negatives and 10 highest-confidence false positives from the validation set. False negatives: 36 total; sample previews include event/exhibition promotion (Hotel Show), Ford military offer, document-related thread, museum/faculty discussion, unsolicited commercial/project message, mixed/unclear text, Windows update-like message, forwarded message, and Industrial Linux newsletter. False positives: 18 total; sample previews include subscription/opt-in message, Compaq scanner promotion, discount certificate, Energy News Live newsletter, CDNow order confirmation, conversational reply, and other mixed messages.
+
+Initial interpretation: errors appear to include promotional, newsletter, mailing-list and transactional content on both sides. This may reflect overlap in language/content and possible ambiguity/noise in dataset labels. These snippets are truncated; do not relabel any examples based only on previews. Inspect full messages safely and record a human-readable error category (e.g. marketing/newsletter, transactional, mailing list, suspicious solicitation, credential lure, unclear) while preserving the dataset's original label. The false-negative examples have predicted phishing probabilities around 0.256–0.337; false positives around 0.598–0.939. Current threshold is the default 0.5.
+
+Next: inspect complete redacted examples; summarize common words/phrases and error categories; test threshold/precision-recall trade-off on validation only after error review. Do not tune threshold on test data. DistilBERT comparison later should check which of these fast-model errors it fixes versus introduces.
 
 ### Experiment register
 
@@ -357,4 +367,5 @@ Complete Phase 1 before implementing the transformer or selector. The next concr
 The user explicitly chose a pragmatic resume-project approach: use available data and tools that work; do not over-engineer dataset curation or pursue strict research-grade perfection. This does not mean hiding limitations or fabricating quality claims. Prefer a simple reproducible pipeline, transparent cleaning decisions, fair train/test separation and clear metric reporting. Do not change the project's objective or model-selection architecture.
 
 | 2026-12-09 | Created `04_logistic_regression.ipynb` and loaded train/validation CSVs locally | User report in chat; train 12,273, validation 2,630, test 2,631 | Train first TF-IDF + Logistic Regression baseline |
-| 2026-12-09 | Trained and evaluated first TF-IDF + Logistic Regression baseline | User-reported validation report and confusion matrix: [[1629,18],[36,947]], accuracy 97.95%, phishing recall 96.34% | Inspect 36 false negatives and 18 false positives; save pipeline; compare baseline variants |
+| 2026-12-09 | Trained and evaluated first TF-IDF + Logistic Regression baseline | User-reported validation report and confusion matrix: [[1629,18],[36,947]], accuracy 97.95%, phishing recall 96.34% | Error samples reviewed; categorize full examples, save pipeline and compare baseline variants |
+| 2026-12-09 | Reviewed 10 sample false negatives and 10 sample false positives | User-provided previews; promotions/newsletters/transactional content appear among both error types | Audit full examples and preserve source labels; evaluate threshold trade-offs on validation |
