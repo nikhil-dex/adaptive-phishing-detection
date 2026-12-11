@@ -21,7 +21,7 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Active phase | Phase 3 — Transformer preparation |
 | Status | First baseline trained, validation error examples reviewed, fitted pipeline saved locally and reload smoke test passed per user report |
 | Last completed task | User confirmed saving Logistic Regression pipeline locally |
-| Next task | Check PyTorch device and dependencies in 05_distilbert.ipynb; learn tokenization; refit Logistic Regression and train DistilBERT on the same base-training subset |
+| Next task | Load base training and validation data in 05_distilbert.ipynb, verify imports, inspect tokenizer outputs and memory; refit Logistic Regression and fine-tune DistilBERT on the same base-training subset |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | Baseline trained locally and saved per user report; validation accuracy 97.95%, phishing recall 96.34%; no test evaluation |
@@ -160,6 +160,10 @@ User reported successful reload and inference: meeting agenda example predicted 
 
 User confirmed saving base_train.csv and selector_train.csv locally. Selected notebook output: base training (9818, 14), safe 6147, phishing 3671; selector training (2455, 14), safe 1537, phishing 918. Original validation and test remain unchanged. Next: check device/dependencies, learn DistilBERT tokenization, refit Logistic Regression on base_train and train DistilBERT using the same subset. No transformer training confirmed. Verify exact overlap when loading partitions; keep test locked.
 
+### Transformer environment (2026-12-11; user-reported)
+
+New `.venv312` Jupyter kernel verified: Python 3.12.16, PyTorch 2.15.0, MPS available True, interpreter in project `.venv312/bin/python`. Existing Python 3.9 environment retained. Next: verify remaining imports, inspect pretrained tokenizer outputs and hardware memory before choosing batch size. No transformer fine-tuning yet.
+
 ### Experiment register
 
 No experiments have been run or verified yet. For every run record: run ID/date, commit, dataset version and split IDs, model/configuration, seed, hardware, training command, metrics, latency, escalation budget, artifact path and interpretation. Keep validation and locked test results separate.
@@ -198,6 +202,8 @@ The objective remains **binary phishing-vs-legitimate email detection**. For thi
 | 2026-12-11 | Baseline reload smoke test passed | User-reported two predictions | Prepare independent selector partition and DistilBERT |
 
 | 2026-12-11 | Base and independent selector training partitions saved locally | User report and notebook selection: 9,818 and 2,455 rows | Device check, tokenizer setup and base-model refit |
+
+| 2026-12-11 | Python 3.12 transformer kernel and Apple MPS verified | User-reported Python 3.12.16, torch 2.15.0, MPS True | Tokenizer setup, memory check, base-model training |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
