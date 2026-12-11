@@ -21,7 +21,7 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 | Active phase | Phase 3 — Transformer preparation |
 | Status | First baseline trained, validation error examples reviewed, fitted pipeline saved locally and reload smoke test passed per user report |
 | Last completed task | User confirmed saving Logistic Regression pipeline locally |
-| Next task | Reserve a stratified selector-training partition from the original training CSV; persist partitions; refit Logistic Regression and train DistilBERT on the same base-training subset |
+| Next task | Check PyTorch device and dependencies in 05_distilbert.ipynb; learn tokenization; refit Logistic Regression and train DistilBERT on the same base-training subset |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | Baseline trained locally and saved per user report; validation accuracy 97.95%, phishing recall 96.34%; no test evaluation |
@@ -154,7 +154,11 @@ User confirmed saving the fitted sklearn pipeline locally (expected path `models
 
 ### Baseline reload smoke test (2026-12-11)
 
-User reported successful reload and inference: meeting agenda example predicted safe (phishing probability 0.132); urgent password verification example predicted phishing (0.9018). These are illustrative smoke tests, not evaluation metrics. Proposed next step: stratified 80/20 subdivision of original 12,273 training rows (seed 42) for base-model fitting and independent selector supervision; validation and test remain unchanged. Partition creation and refitting not yet confirmed.
+User reported successful reload and inference: meeting agenda example predicted safe (phishing probability 0.132); urgent password verification example predicted phishing (0.9018). These are illustrative smoke tests, not evaluation metrics. Proposed next step: stratified 80/20 subdivision of original 12,273 training rows (seed 42) for base-model fitting and independent selector supervision; validation and test remain unchanged. Partition creation and saving now confirmed by user; refitting pending.
+
+### Independent selector partition (2026-12-11)
+
+User confirmed saving base_train.csv and selector_train.csv locally. Selected notebook output: base training (9818, 14), safe 6147, phishing 3671; selector training (2455, 14), safe 1537, phishing 918. Original validation and test remain unchanged. Next: check device/dependencies, learn DistilBERT tokenization, refit Logistic Regression on base_train and train DistilBERT using the same subset. No transformer training confirmed. Verify exact overlap when loading partitions; keep test locked.
 
 ### Experiment register
 
@@ -192,6 +196,8 @@ The objective remains **binary phishing-vs-legitimate email detection**. For thi
 | 2026-12-11 | User confirmed baseline model saved locally | Expected `models/logistic_regression_pipeline.pkl`; not independently verified | Reload smoke test; prepare independent router training and DistilBERT |
 
 | 2026-12-11 | Baseline reload smoke test passed | User-reported two predictions | Prepare independent selector partition and DistilBERT |
+
+| 2026-12-11 | Base and independent selector training partitions saved locally | User report and notebook selection: 9,818 and 2,455 rows | Device check, tokenizer setup and base-model refit |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
