@@ -14,17 +14,17 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 6. Mark tasks complete only when evidence exists. Distinguish implemented, tested, trained, evaluated and merged. Never invent dataset counts, metrics, tests or results. Record failures and negative results too.
 7. If GitHub access is unavailable, ask for the latest roadmap or relevant files and provide a handoff update the user can save. Do not pretend to have read or updated the repository.
 
-### Current checkpoint (2026-12-09)
+### Current checkpoint (2026-12-11)
 
 | Field | Current value |
 | --- | --- |
-| Active phase | Phase 2 — Fast ML baseline (TF-IDF + Logistic Regression) |
-| Status | Phase 1 checks passed and processed CSVs saved locally; first TF-IDF + Logistic Regression baseline trained and evaluated on validation set |
-| Last completed task | First TF-IDF + Logistic Regression pipeline trained; validation report and confusion matrix received from user |
-| Next task | Continue validation error categorization and compare DistilBERT corrections/regressions; save baseline pipeline and configuration |
+| Active phase | Phase 3 — Transformer (after baseline reload check) |
+| Status | First baseline trained, validation error examples reviewed, fitted pipeline saved locally per user report; reload check pending |
+| Last completed task | User confirmed saving Logistic Regression pipeline locally |
+| Next task | Verify pipeline reload; establish independent selector-training partition (or out-of-fold predictions) before fitting final base models; begin DistilBERT setup |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
-| Training / experiments | Baseline trained locally; validation results recorded below; model artifact not yet confirmed saved |
+| Training / experiments | Baseline trained locally and saved per user report; validation accuracy 97.95%, phishing recall 96.34%; no test evaluation |
 | Blockers | Dataset license/version and local saved artifacts not yet verified; original labels accepted as supplied; near-duplicate/campaign leakage not assessed |
 
 ### Next session: concrete steps
@@ -50,8 +50,8 @@ After the remaining basic cleaning decisions, proceed to the baseline. Keep the 
 | --- | --- | --- |
 | Repository and planning | Done | roadmap.md; initial commit 9f66544119549bd55a3011d1a1da8b3afab5977a |
 | Phase 1: Data and EDA | Local data checks passed; persistence pending | User-reported 17,534 rows and zero exact overlap; see final Phase 1 report |
-| Phase 2: Fast baseline | In progress | User-reported validation metrics recorded below; error analysis and baseline comparison pending |
-| Phase 3: Transformer | Not started | — |
+| Phase 2: Fast baseline | First V1 baseline saved locally | Validation and error review completed; reload verification, optional baseline comparisons and latency pending |
+| Phase 3: Transformer | Next | Set up DistilBERT after baseline reload check and independent selector-data plan |
 | Phase 4: Confidence cascade | Not started | — |
 | Phase 5: Learned selector | Not started | — |
 | Phase 6: Final experiments | Not started | — |
@@ -148,6 +148,10 @@ Interpretation: the classifier appears to learn promotional/marketing/urgency/in
 
 Suggested error categories for manual review: (1) commercial promotion/newsletter, (2) transactional/registration confirmation, (3) suspicious attachment/document lure, (4) fraudulent solicitation/business opportunity, (5) ordinary discussion/news digest, (6) unclear. Do not open links or attachments. Continue with additional error analysis and model comparison; compare DistilBERT's corrections and regressions against this baseline.
 
+### Baseline persistence (2026-12-11)
+
+User confirmed saving the fitted sklearn pipeline locally (expected path `models/logistic_regression_pipeline.pkl` from preceding instructions). File not independently inspected; reload/smoke test pending. Current baseline used all 12,273 training rows, so those in-sample predictions must not be used as selector supervision. Before final comparison, reserve a stratified router-training subset from the training partition and refit both base models on the remaining subset, or use out-of-fold predictions. Keep validation for tuning and test locked. Optional baseline tuning and latency measurements remain open.
+
 ### Experiment register
 
 No experiments have been run or verified yet. For every run record: run ID/date, commit, dataset version and split IDs, model/configuration, seed, hardware, training command, metrics, latency, escalation budget, artifact path and interpretation. Keep validation and locked test results separate.
@@ -180,6 +184,8 @@ The objective remains **binary phishing-vs-legitimate email detection**. For thi
 | 2026-12-07 | Reviewed the supplied Zenodo description and original paper citations; checked accessible paper abstracts/excerpts | Zenodo record 8339691; ISDFS DOI 10.1109/ISDFS60797.2024.10527344; ICMI DOI 10.1109/ICMI60790.2024.10585821 | Confirm CEAS_08 label mapping and `urls` definition from primary paper/codebook/source data |
 
 | 2026-12-09 | Phase 1 single-cell cleaning, features and stratified splits passed locally; user saved cleaned/train/validation/test CSVs | User-reported final report: 17,534 rows, 11 features, zero missing/duplicates/exact split overlaps | Baseline notebook created; verify data loading and train TF-IDF + Logistic Regression |
+
+| 2026-12-11 | User confirmed baseline model saved locally | Expected `models/logistic_regression_pipeline.pkl`; not independently verified | Reload smoke test; prepare independent router training and DistilBERT |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
