@@ -18,10 +18,10 @@ This file is the persistent project handoff and source of truth for the plan. Ke
 
 | Field | Current value |
 | --- | --- |
-| Active phase | Phase 3 — Transformer (after baseline reload check) |
-| Status | First baseline trained, validation error examples reviewed, fitted pipeline saved locally per user report; reload check pending |
+| Active phase | Phase 3 — Transformer preparation |
+| Status | First baseline trained, validation error examples reviewed, fitted pipeline saved locally and reload smoke test passed per user report |
 | Last completed task | User confirmed saving Logistic Regression pipeline locally |
-| Next task | Verify pipeline reload; establish independent selector-training partition (or out-of-fold predictions) before fitting final base models; begin DistilBERT setup |
+| Next task | Reserve a stratified selector-training partition from the original training CSV; persist partitions; refit Logistic Regression and train DistilBERT on the same base-training subset |
 | Next deliverable | data/README.md and initial EDA notebook |
 | Implementation progress | 0 of 7 implementation phases confirmed complete |
 | Training / experiments | Baseline trained locally and saved per user report; validation accuracy 97.95%, phishing recall 96.34%; no test evaluation |
@@ -152,6 +152,10 @@ Suggested error categories for manual review: (1) commercial promotion/newslette
 
 User confirmed saving the fitted sklearn pipeline locally (expected path `models/logistic_regression_pipeline.pkl` from preceding instructions). File not independently inspected; reload/smoke test pending. Current baseline used all 12,273 training rows, so those in-sample predictions must not be used as selector supervision. Before final comparison, reserve a stratified router-training subset from the training partition and refit both base models on the remaining subset, or use out-of-fold predictions. Keep validation for tuning and test locked. Optional baseline tuning and latency measurements remain open.
 
+### Baseline reload smoke test (2026-12-11)
+
+User reported successful reload and inference: meeting agenda example predicted safe (phishing probability 0.132); urgent password verification example predicted phishing (0.9018). These are illustrative smoke tests, not evaluation metrics. Proposed next step: stratified 80/20 subdivision of original 12,273 training rows (seed 42) for base-model fitting and independent selector supervision; validation and test remain unchanged. Partition creation and refitting not yet confirmed.
+
 ### Experiment register
 
 No experiments have been run or verified yet. For every run record: run ID/date, commit, dataset version and split IDs, model/configuration, seed, hardware, training command, metrics, latency, escalation budget, artifact path and interpretation. Keep validation and locked test results separate.
@@ -186,6 +190,8 @@ The objective remains **binary phishing-vs-legitimate email detection**. For thi
 | 2026-12-09 | Phase 1 single-cell cleaning, features and stratified splits passed locally; user saved cleaned/train/validation/test CSVs | User-reported final report: 17,534 rows, 11 features, zero missing/duplicates/exact split overlaps | Baseline notebook created; verify data loading and train TF-IDF + Logistic Regression |
 
 | 2026-12-11 | User confirmed baseline model saved locally | Expected `models/logistic_regression_pipeline.pkl`; not independently verified | Reload smoke test; prepare independent router training and DistilBERT |
+
+| 2026-12-11 | Baseline reload smoke test passed | User-reported two predictions | Prepare independent selector partition and DistilBERT |
 
 For future entries include commands run, outcomes, files changed, unresolved issues and exact next action. Update the checkpoint above rather than leaving stale summaries.
 
