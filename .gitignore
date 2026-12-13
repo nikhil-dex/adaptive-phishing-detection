@@ -239,3 +239,17 @@ data/processed/
 models/
 checkpoints/
 .env
+
+# macOS
+.DS_Store
+
+# Datasets
+data/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+.venv/
+.env
